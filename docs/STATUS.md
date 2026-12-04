@@ -19,3 +19,5 @@ E6 pendente: commit e push (aguardando aprovação do Paulo); faltam categorias,
 - 2026-11-13 · E6: cadastrado P002 (Fone Lenovo XT80 thinkplus, R$ 135,00 por R$ 120,00 no Pix), foto em site/img/items/P002.jpg.
 - 2026-11-17 · E6: cadastrado P003 (Filtro de Linha 4 Tomadas e 3 USB-A, R$ 40,00), foto em site/img/items/P003.jpg, com descrição de venda.
 - 2026-11-17 · E6: cadastrado P004 (Filtro de Linha 5 Tomadas com 4 USB-A e 1 USB-C, R$ 55,00, Pix R$ 50,00), foto em site/img/items/P004.jpg.
+- 2026-12-03 · E9a e E9b: tools/kit/make_kit.py (kit OLX 1200x900, olx.txt, foto do site; testado com P002) e texto da skill em tools/kit/SKILL.produto-por-link.md (a gravação em .claude/skills/produto-por-link/ foi bloqueada por hook; copiar). .gitignore: kits/ fora.
+Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e preço na ficha (padrões provisórios na skill).

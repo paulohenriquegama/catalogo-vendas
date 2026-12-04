@@ -13,6 +13,7 @@
 | E6 | Cadastro inicial dos itens | Claude + Paulo | **Haiku 5.5** | baixo | E2 (pode correr junto de E3 a E5) | Planilha preenchida e fotos otimizadas |
 | E7 | Teste real e acabamento | Claude + Paulo | **Sonnet 5.5** | baixo | E5, E6 | MVP aprovado (checklist §8) |
 | E8 | Fase 2: compartilhar em lote | Claude | **Sonnet 5.5** | médio | E7 | Seleção múltipla e artes em sequência |
+| E9 | Cadastro de produto por link (aprovado) | Claude + Paulo | **Sonnet 5.5** (Haiku no mecânico) | médio | E4, E6 | Skill que lê o anúncio, cadastra o produto e gera o kit OLX |
 
 Caminho crítico: E0 → E1 → E2 → E3 → E4 → E5 → E7. A E6 é paralela: o Paulo pode ir preenchendo a planilha assim que a E2 entregar o modelo.
 
