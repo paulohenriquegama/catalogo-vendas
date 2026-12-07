@@ -19,13 +19,19 @@ export function attachCoverFallback(root, area) {
   });
 }
 
+/** Selo de estoque, só no modo vendedor. */
+export function stockBadge(item) {
+  if (!isSeller() || item.estoque === null || item.estoque === undefined) return '';
+  return item.estoque === 0 ? '<span class="badge badge-out">Esgotado (oculto)</span>' : `<span class="badge">Estoque: ${item.estoque}</span>`;
+}
+
 export function cardHTML(item) {
   const sub = item.autor ? `<p class="card-sub">${esc(item.autor)}</p>` : (item.marca_produto ? `<p class="card-sub">${esc(item.marca_produto)}</p>` : '');
   return `<a class="card" href="#/${item.area}/${encodeURIComponent(item.id)}">
     <div class="card-cover ratio-${item.area}">${item.imagem ? coverHTML(item).replace('<img ', '<img data-cover ') : '<div class="cover-fallback">' + AREAS[item.area].title + '</div>'}</div>
     <div class="card-body">
       <h3 class="card-title">${esc(item.nome)}</h3>${sub}
-      <div class="card-meta"><span class="badge">${esc(estadoLabel(item.estado))}</span>${item.destaque ? '<span class="badge badge-star">Destaque</span>' : ''}</div>
+      <div class="card-meta"><span class="badge">${esc(estadoLabel(item.estado))}</span>${item.destaque ? '<span class="badge badge-star">Destaque</span>' : ''}${stockBadge(item)}</div>
       ${priceHTML(item)}
     </div></a>`;
 }
@@ -78,7 +84,7 @@ export function renderList(root, { area, params, catalog }) {
       (!state.cat || i.categoria === state.cat) &&
       (!q || norm([i.nome, i.autor, i.marca_produto, i.categoria].join(' ')).includes(q)));
     grid.innerHTML = seller
-      ? list.map(i => `<div class="card-wrap">${cardHTML(i)}<button type="button" class="card-share" data-share-id="${esc(i.id)}" aria-label="Gerar arte de ${esc(i.nome)}" title="Gerar arte para o WhatsApp">${ART_ICON}</button></div>`).join('')
+      ? list.map(i => `<div class="card-wrap">${cardHTML(i)}${i.estoque === 0 ? '' : `<button type="button" class="card-share" data-share-id="${esc(i.id)}" aria-label="Gerar arte de ${esc(i.nome)}" title="Gerar arte para o WhatsApp">${ART_ICON}</button>`}</div>`).join('')
       : list.map(cardHTML).join('');
     attachCoverFallback(grid, area);
     $('#count').textContent = `${list.length} ${list.length === 1 ? 'item' : 'itens'}`;

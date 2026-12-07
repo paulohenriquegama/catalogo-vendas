@@ -103,6 +103,10 @@
 .card-share { position: absolute; top: .5rem; right: .5rem; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 0; background: var(--primary); color: var(--on-primary); box-shadow: 0 2px 8px var(--shadow); cursor: pointer; }
 .card-share svg { width: 22px; height: 22px; fill: currentColor; }
 .seller-badge { position: fixed; left: .75rem; bottom: .75rem; z-index: 20; min-height: 36px; padding: .3rem .8rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 .8rem var(--font-body); box-shadow: 0 2px 8px var(--shadow); cursor: pointer; opacity: .9; }
+.badge-out { border-color: currentColor; font-weight: 700; }
+.seller-link { min-height: 44px; border: 0; background: none; color: inherit; opacity: .7; font: .8rem var(--font-body); text-decoration: underline; cursor: pointer; }
+body:has(#seller-badge) .home-footer { padding-bottom: 3.75rem; }
+body:has(#seller-badge) .seller-link { display: none; }
 .share-modal { width: min(100% - 1.5rem, 440px); max-height: calc(100dvh - 1.5rem); padding: 1rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 10px 40px var(--shadow); overflow-y: auto; }
 .share-modal::backdrop { background: rgba(0, 0, 0, .55); }
 .share-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }

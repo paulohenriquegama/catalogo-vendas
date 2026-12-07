@@ -40,6 +40,11 @@ export function parsePrice(v) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
+/** Quantidade em estoque; null (célula vazia ou inválida) = sem controle. */
+function parseStock(v) {
+  return /^\d+$/.test(v || '') ? Number(v) : null;
+}
+
 function resolveImage(v) {
   if (!v) return '';
   return /^https?:/i.test(v) ? v : `img/items/${v}`;
@@ -64,13 +69,14 @@ function normalizeItems(area, rows) {
       preco_promo: promo !== null && promo < preco ? promo : null,
       imagem: resolveImage(r.imagem),
       destaque: (r.destaque || '').toLowerCase() === 'sim',
+      estoque: parseStock(r.estoque),
       ordem: r.ordem !== '' && !isNaN(+r.ordem) ? +r.ordem : Infinity,
     });
   }
   return out.sort((a, b) => (b.destaque - a.destaque) || (a.ordem - b.ordem) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-const categoriasDe = items => [...new Set(items.map(i => i.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+export const categoriasDe = items => [...new Set(items.map(i => i.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
 function buildCatalog(csv) {
   const livros = normalizeItems('livros', toObjects(parseCSV(csv.livros)));
@@ -118,6 +124,13 @@ export async function loadCatalog({ onUpdate } = {}) {
   }
   try { return await refresh; }
   catch (err) { console.warn('[catálogo] falha ao carregar:', err.message); current = { ...emptyCatalog(), fromCache: false, error: err.message }; return current; }
+}
+
+/** Catálogo do cliente: sem os itens com estoque zerado (e sem categorias que ficaram vazias). */
+export function onlyInStock(catalog) {
+  const livros = catalog.livros.filter(i => i.estoque !== 0);
+  const produtos = catalog.produtos.filter(i => i.estoque !== 0);
+  return { ...catalog, livros, produtos, categorias: { livros: categoriasDe(livros), produtos: categoriasDe(produtos) } };
 }
 
 export function getItem(area, id) {

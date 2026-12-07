@@ -1,11 +1,11 @@
 // Inicialização e roteador por hash:
 // #/, #/livros, #/produtos, #/livros/<id>, #/produtos/<id>  (lista aceita ?q=...&cat=...)
-import { loadCatalog } from './data.js';
+import { loadCatalog, onlyInStock } from './data.js';
 import { renderHome } from './views/home.js';
 import { renderList } from './views/list.js';
 import { renderDetail } from './views/detail.js';
 import { AREAS } from './layout.js';
-import { checkSellerParam, renderSellerBadge } from './seller.js';
+import { checkSellerParam, renderSellerBadge, isSeller } from './seller.js';
 
 let catalog = null;
 const scrolls = new Map(); // posição de rolagem por hash
@@ -23,13 +23,14 @@ function route() {
   renderSellerBadge();
   if (lastKey !== null) scrolls.set(lastKey, window.scrollY);
   const { area, id, params } = parseHash();
+  const view = isSeller() ? catalog : onlyInStock(catalog);
   if (AREAS[area]) {
     document.body.dataset.brand = AREAS[area].brand;
-    if (id) renderDetail(root, { area, id, catalog });
-    else renderList(root, { area, params, catalog });
+    if (id) renderDetail(root, { area, id, catalog: view });
+    else renderList(root, { area, params, catalog: view });
   } else {
     document.body.dataset.brand = 'home';
-    renderHome(root, catalog);
+    renderHome(root, view);
   }
   lastKey = location.hash;
   window.scrollTo(0, scrolls.get(location.hash) || 0);

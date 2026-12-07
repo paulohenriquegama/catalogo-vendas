@@ -1,16 +1,23 @@
-// Modo vendedor (§5.7): ativa com ?vendedor=<codigo> no hash ou na URL; selo para desativar.
+// Modo vendedor (§5.7): ativa com ?vendedor=<codigo> ou pelo link "Área do vendedor"; o selo liga e desliga.
 // Não é segurança: só mantém a tela do cliente limpa.
 import { SELLER_CODE } from './config.js';
 
 const KEY = 'seller';
 
+// '1' = ligado; '0' = desligado neste aparelho do vendedor (o selo continua para voltar).
+function readState() {
+  try { return localStorage.getItem(KEY); } catch { return null; }
+}
+
 export function isSeller() {
-  try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
+  return readState() === '1';
 }
 
 function setSeller(on) {
-  try { on ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch { /* armazenamento bloqueado */ }
+  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* armazenamento bloqueado */ }
 }
+
+const rerender = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
 /** Lê ?vendedor= do hash (#/?vendedor=...) ou da URL, grava e limpa o código da barra de endereço. */
 export function checkSellerParam() {
@@ -24,22 +31,27 @@ export function checkSellerParam() {
   history.replaceState(null, '', `${location.pathname}${qs ? '?' + qs : ''}${path || '#/'}${hq ? '?' + hq : ''}`);
 }
 
-/** Mostra ou esconde o selo "Modo vendedor". */
+/** Pede o código e liga o modo vendedor (para quem ainda não tem o selo no aparelho). */
+export function askSellerCode() {
+  const code = prompt('Código do vendedor:');
+  if (code === null) return;
+  if (code.trim() !== SELLER_CODE) { alert('Código incorreto.'); return; }
+  setSeller(true);
+  rerender();
+}
+
+/** Selo que alterna entre modo vendedor e modo cliente. Cliente comum não vê nada. */
 export function renderSellerBadge() {
   let b = document.getElementById('seller-badge');
-  if (!isSeller()) { b?.remove(); return; }
-  if (b) return;
-  b = document.createElement('button');
-  b.id = 'seller-badge';
-  b.type = 'button';
-  b.className = 'seller-badge';
-  b.title = 'Toque para sair do modo vendedor';
-  b.textContent = 'Modo vendedor ✕';
-  b.addEventListener('click', () => {
-    if (!confirm('Sair do modo vendedor? Os botões de arte vão sumir.')) return;
-    setSeller(false);
-    b.remove();
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-  });
-  document.body.appendChild(b);
+  if (readState() === null) { b?.remove(); return; }
+  if (!b) {
+    b = document.createElement('button');
+    b.id = 'seller-badge';
+    b.type = 'button';
+    b.className = 'seller-badge';
+    b.addEventListener('click', () => { setSeller(!isSeller()); rerender(); });
+    document.body.appendChild(b);
+  }
+  b.textContent = isSeller() ? 'Modo vendedor ✕' : 'Voltar ao modo vendedor';
+  b.title = isSeller() ? 'Toque para ver como o cliente' : 'Toque para postar no Status e enviar para grupos';
 }
