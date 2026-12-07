@@ -194,7 +194,7 @@ Limitação a explicar ao Paulo: nenhum site consegue postar sozinho no Status. 
 ### §5.7 Modo vendedor
 
 - Os botões de compartilhamento com arte aparecem só para o Paulo.
-- Ativação: abrir uma vez `.../#/?vendedor=<codigo>` (o código fica em `config.js`). O site grava `seller=1` no `localStorage` e mostra um selo discreto "Modo vendedor". O selo liga e desliga o modo ("Modo vendedor ✕" / "Voltar ao modo vendedor"). Também dá para entrar pelo link "Área do vendedor" no rodapé da home, digitando o código.
+- Ativação: abrir uma vez `.../#/?vendedor=<codigo>` (o código fica em `config.js`). O site grava `seller=1` no `localStorage` e mostra um selo discreto "Modo vendedor". O selo liga e desliga o modo ("Modo vendedor ✕" / "Voltar ao modo vendedor"). Também dá para entrar pelo link "Área do vendedor" no rodapé da home, digitando o código. Nele também há "Enviar catálogo" (home) e "Enviar lista" (listagem, respeitando categoria e busca): mensagem com os itens disponíveis e o link, que abre no modo cliente.
 - Não é segurança de verdade (o código fica visível no fonte); serve apenas para manter a tela do cliente limpa. Não há nada sensível a proteger.
 - Na listagem, em modo vendedor, cada card ganha um botão rápido de compartilhar (ícone), sem precisar abrir o detalhe.
 - Cliente comum vê apenas "Quero este" e um "Indicar a um amigo" simples (link do item via `navigator.share` só com texto).

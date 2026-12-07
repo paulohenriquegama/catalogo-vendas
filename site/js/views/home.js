@@ -1,6 +1,8 @@
 import { WHATSAPP_GREETING } from '../config.js';
 import { WA_ICON } from '../util.js';
 import { isSeller, askSellerCode } from '../seller.js';
+import { shareText } from '../share/share.js';
+import { buildStoreMessage } from '../share/caption.js';
 
 export function renderHome(root, catalog) {
   root.innerHTML = `
@@ -21,7 +23,7 @@ export function renderHome(root, catalog) {
     </div>
     <footer class="home-footer">
       <span>Catálogo Paulo Gama</span>
-      ${isSeller() ? '' : '<button type="button" class="seller-link" id="seller-enter">Área do vendedor</button>'}
+      ${isSeller() ? '<button type="button" class="btn btn-primary" id="send-store">Enviar catálogo</button>' : '<button type="button" class="seller-link" id="seller-enter">Área do vendedor</button>'}
       <a class="btn btn-secondary" id="wa-geral" href="#/">${WA_ICON} WhatsApp</a>
     </footer>
   </div>`;
@@ -38,5 +40,6 @@ export function renderHome(root, catalog) {
     }
   };
   fill(catalog);
+  root.querySelector('#send-store')?.addEventListener('click', () => shareText(buildStoreMessage(catalog.config)));
   root.querySelector('#seller-enter')?.addEventListener('click', askSellerCode);
 }

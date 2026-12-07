@@ -48,6 +48,30 @@ export function buildReferral(item, area, config) {
   return `Olha o que achei no catálogo: ${emoji} ${item.nome} (${formatPrice(item)})\n${itemUrl(item, config)}`;
 }
 
+const siteBase = config => (config.url_site || location.origin + location.pathname).replace(/#.*$/, '');
+const MAX_LIST = 30;
+
+/** Lista de uma área (toda, por categoria ou busca): só itens disponíveis, com link filtrado para o cliente. */
+export function buildListMessage(items, area, { cat = '', q = '' } = {}, config = {}) {
+  const p = new URLSearchParams();
+  if (q) p.set('q', q);
+  if (cat) p.set('cat', cat);
+  const qs = p.toString();
+  const available = items.filter(i => i.estoque !== 0);
+  const extra = available.length - MAX_LIST;
+  const title = cat || (area === 'livros' ? 'Livros' : 'Produtos');
+  return compose([
+    [`${area === 'livros' ? '📖' : '🛍️'} ${title}: disponíveis agora`],
+    [...available.slice(0, MAX_LIST).map(i => `• ${i.nome}: ${formatPrice(i)}`), extra > 0 && `e mais ${extra} no link`],
+    ['Veja fotos e detalhes:', `${siteBase(config)}#/${area}${qs ? '?' + qs : ''}`],
+  ]);
+}
+
+/** Convite para o catálogo inteiro. */
+export function buildStoreMessage(config = {}) {
+  return `Veja o que tem disponível no meu catálogo, livros e produtos:\n${siteBase(config)}`;
+}
+
 /** Nome de arquivo legível: "conselheiros-capazes-status.png". */
 export function fileName(item, format) {
   let slug = norm(item.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

@@ -149,7 +149,11 @@ export function shareItem(item, area, format = 'status', config = {}) {
 
 /** "Indicar a um amigo": só texto e link. */
 export function shareReferral(item, area, config = {}) {
-  const text = buildReferral(item, area, config);
+  shareText(buildReferral(item, area, config));
+}
+
+/** Envia só texto: folha de compartilhamento no celular, WhatsApp Web no computador. */
+export function shareText(text) {
   if (!isDesktop() && navigator.share) {
     navigator.share({ text }).catch(err => { if (!isAbort(err)) window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); });
   } else {

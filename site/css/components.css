@@ -107,6 +107,9 @@
 .seller-link { min-height: 44px; border: 0; background: none; color: inherit; opacity: .7; font: .8rem var(--font-body); text-decoration: underline; cursor: pointer; }
 body:has(#seller-badge) .home-footer { padding-bottom: 3.75rem; }
 body:has(#seller-badge) .seller-link { display: none; }
+.send-list { margin-bottom: 1rem; }
+.send-list[hidden] { display: none; }
+.send-list svg { width: 20px; height: 20px; fill: currentColor; }
 .share-modal { width: min(100% - 1.5rem, 440px); max-height: calc(100dvh - 1.5rem); padding: 1rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 10px 40px var(--shadow); overflow-y: auto; }
 .share-modal::backdrop { background: rgba(0, 0, 0, .55); }
 .share-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }

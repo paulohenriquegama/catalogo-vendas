@@ -1,8 +1,9 @@
 // Listagem de uma área com busca, chips de categoria e grade de cards (§5.2).
 import { AREAS, areaHeader } from '../layout.js';
-import { esc, norm, priceHTML, estadoLabel, ART_ICON } from '../util.js';
+import { esc, norm, priceHTML, estadoLabel, ART_ICON, SHARE_ICON } from '../util.js';
 import { isSeller } from '../seller.js';
-import { shareItem } from '../share/share.js';
+import { shareItem, shareText } from '../share/share.js';
+import { buildListMessage } from '../share/caption.js';
 
 function coverHTML(item) {
   return `<img src="${esc(item.imagem)}" alt="${esc(item.nome)}" loading="lazy">`;
@@ -49,6 +50,7 @@ export function renderList(root, { area, params, catalog }) {
         <input id="q" type="search" placeholder="${area === 'livros' ? 'Buscar por título, autor ou categoria' : 'Buscar por nome, marca ou categoria'}" value="${esc(state.q)}" autocomplete="off"></div>
       <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
       <p class="result-count" id="count" aria-live="polite"></p>
+      <button type="button" class="btn btn-primary btn-block send-list" id="send-list" hidden></button>
       <div class="grid" id="grid"></div>
       <div class="empty" id="empty" hidden>
         <p>Nada encontrado para essa busca.</p>
@@ -60,6 +62,9 @@ export function renderList(root, { area, params, catalog }) {
   const $ = s => root.querySelector(s);
   const grid = $('#grid'), chips = $('#chips');
   const seller = isSeller();
+  const send = $('#send-list');
+  let shown = [];
+  send.addEventListener('click', () => shareText(buildListMessage(shown, area, state, catalog.config)));
   grid.addEventListener('click', e => {
     const b = e.target.closest('[data-share-id]'); if (!b) return;
     const item = items.find(i => i.id === b.dataset.shareId);
@@ -87,6 +92,10 @@ export function renderList(root, { area, params, catalog }) {
       ? list.map(i => `<div class="card-wrap">${cardHTML(i)}${i.estoque === 0 ? '' : `<button type="button" class="card-share" data-share-id="${esc(i.id)}" aria-label="Gerar arte de ${esc(i.nome)}" title="Gerar arte para o WhatsApp">${ART_ICON}</button>`}</div>`).join('')
       : list.map(cardHTML).join('');
     attachCoverFallback(grid, area);
+    shown = list;
+    const available = list.filter(i => i.estoque !== 0).length;
+    send.hidden = !seller || !available;
+    send.innerHTML = `${SHARE_ICON} Enviar ${state.cat ? esc(state.cat) : state.q ? 'resultado da busca' : 'lista completa'} (${available})`;
     $('#count').textContent = `${list.length} ${list.length === 1 ? 'item' : 'itens'}`;
     $('#empty').hidden = list.length > 0;
   }

@@ -23,3 +23,5 @@ E6 pendente: commit e push (aguardando aprovação do Paulo); faltam categorias,
 Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e preço na ficha (padrões provisórios na skill).
 - 2026-12-07 · E07 (Sonnet 5.5): selo agora liga/desliga o modo vendedor e há "Área do vendedor" no rodapé; coluna `estoque` (0 oculta do cliente, "Esgotado" para o vendedor).
   Pendente: publicar (push); decidir se o estoque será editado por botões no próprio site ou pelo CSV.
+- 2026-12-07 · E07: "Enviar catálogo" (home) e "Enviar lista" por categoria/busca no modo vendedor, só com itens disponíveis; produtos recategorizados.
+  Pendente: publicar (push) e testar o envio no celular.
