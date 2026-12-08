@@ -110,6 +110,19 @@ body:has(#seller-badge) .seller-link { display: none; }
 .send-list { margin-bottom: 1rem; }
 .send-list[hidden] { display: none; }
 .send-list svg { width: 20px; height: 20px; fill: currentColor; }
+.edit-body { display: grid; gap: .7rem; }
+.edit-form { display: grid; gap: .8rem; }
+.edit-form label { display: grid; gap: .25rem; font-weight: 600; font-size: .9rem; }
+.edit-form input, .edit-form textarea { width: 100%; min-height: 44px; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); font: 1rem var(--font-body); }
+.edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.stock { display: grid; gap: .4rem; margin: 0; padding: .6rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.stock legend { font-weight: 700; }
+.stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: .5rem; }
+.stepper input { text-align: center; }
+.stepper .btn { padding: 0; font-size: 1.4rem; }
+.edit-photo img { max-height: 160px; width: auto; margin-inline: auto; display: block; border-radius: var(--radius); }
+.edit-steps { padding-left: 1.2rem; display: grid; gap: .4rem; }
+.edit-forget { min-height: 44px; border: 0; background: none; color: var(--muted); font: .85rem var(--font-body); text-decoration: underline; cursor: pointer; }
 .share-modal { width: min(100% - 1.5rem, 440px); max-height: calc(100dvh - 1.5rem); padding: 1rem; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 10px 40px var(--shadow); overflow-y: auto; }
 .share-modal::backdrop { background: rgba(0, 0, 0, .55); }
 .share-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }

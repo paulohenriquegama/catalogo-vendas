@@ -199,6 +199,10 @@ Limitação a explicar ao Paulo: nenhum site consegue postar sozinho no Status. 
 - Na listagem, em modo vendedor, cada card ganha um botão rápido de compartilhar (ícone), sem precisar abrir o detalhe.
 - Cliente comum vê apenas "Quero este" e um "Indicar a um amigo" simples (link do item via `navigator.share` só com texto).
 
+### §5.9 Edição pelo vendedor
+
+No detalhe, em modo vendedor, "Editar item e estoque" altera foto, nome, preço, promoção, categoria, estoque e descrição (`js/admin/`). Grava em `site/data/*.csv` e `site/img/items/` com um commit pela API do GitHub; o deploy leva de 1 a 2 minutos. Exige uma chave fine-grained (só o repositório `catalogo-vendas`, Contents: Read and write), colada pelo Paulo e guardada no `localStorage` do aparelho. Não cadastra nem exclui itens. Vale enquanto `SHEET_CSV` apontar para `data/`.
+
 ### §5.8 App no celular (PWA)
 
 - `manifest.webmanifest` com nome "Catálogo Pr. Paulo", ícones e `display: standalone`, para o Paulo adicionar à tela inicial e abrir como aplicativo.

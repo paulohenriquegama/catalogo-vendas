@@ -7,5 +7,6 @@ export const SHEET_CSV = {
   config: 'data/config.csv',
 };
 export const SELLER_CODE = 'paulo2026'; // código do modo vendedor (#/?vendedor=<codigo>)
+export const GITHUB = { owner: 'paulohenriquegama', repo: 'catalogo-vendas', branch: 'main' }; // onde o modo vendedor grava as edições
 export const DEFAULT_WHATSAPP = ''; // somente dígitos com DDI; usado se a aba config não trouxer "whatsapp"
 export const WHATSAPP_GREETING = 'Olá, Paulo! Vim pelo catálogo.';

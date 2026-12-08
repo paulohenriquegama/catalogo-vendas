@@ -19,6 +19,9 @@ Leia isto antes de qualquer etapa. Este arquivo é curto de propósito.
 - Duas marcas, um só código: o tema é trocado por `data-brand="ci"` (Cristão Integral) ou `data-brand="techthe"` (Tech The) no `<body>`, usando variáveis CSS definidas em `site/css/tokens.css`.
 - Rotas por hash: `#/`, `#/livros`, `#/produtos`, `#/livros/<id>`, `#/produtos/<id>`.
 
+## Dados
+- O site grava edições direto no GitHub (modo vendedor). Antes de alterar `site/data/` ou `site/img/items/`, rode `git pull`.
+
 ## Ao terminar uma etapa
 1. Conferir os critérios de aceite da ficha.
 2. Acrescentar **no máximo 5 linhas** em `docs/STATUS.md`: data, etapa, o que ficou pronto, o que ficou pendente.

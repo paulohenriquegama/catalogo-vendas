@@ -25,3 +25,5 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
   Pendente: publicar (push); decidir se o estoque será editado por botões no próprio site ou pelo CSV.
 - 2026-12-07 · E07: "Enviar catálogo" (home) e "Enviar lista" por categoria/busca no modo vendedor, só com itens disponíveis; produtos recategorizados.
   Pendente: publicar (push) e testar o envio no celular.
+- 2026-12-08 · E07: editar item no modo vendedor (foto, nome, preços, categoria, estoque com − e +, descrição), gravando direto no GitHub; testado com API simulada.
+  Pendente: publicar (push), Paulo criar a chave e testar uma gravação real.
