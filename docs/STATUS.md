@@ -27,3 +27,5 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
   Pendente: publicar (push) e testar o envio no celular.
 - 2026-12-08 · E07: editar item no modo vendedor (foto, nome, preços, categoria, estoque com − e +, descrição), gravando direto no GitHub; testado com API simulada.
   Pendente: publicar (push), Paulo criar a chave e testar uma gravação real.
+- 2026-12-09 · E06: cadastrados P008 a P012 (Realme Dizo Watch 2 Sports R$ 189; Zeblaze GTS 3 R$ 139; Lenovo RS103 R$ 145 ou R$ 135 no PIX; thinkplus LP5 Pro prata e preto R$ 99 ou R$ 90 no PIX). Fotos recortadas dos banners em site/img/items/.
+  Pendente: Paulo conferir a categoria nova "Smartwatches" e os textos; estoque ficou em branco.
