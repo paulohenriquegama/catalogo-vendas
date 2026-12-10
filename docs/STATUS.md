@@ -29,3 +29,5 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
   Pendente: publicar (push), Paulo criar a chave e testar uma gravação real.
 - 2026-12-09 · E06: cadastrados P008 a P012 (Realme Dizo Watch 2 Sports R$ 189; Zeblaze GTS 3 R$ 139; Lenovo RS103 R$ 145 ou R$ 135 no PIX; thinkplus LP5 Pro prata e preto R$ 99 ou R$ 90 no PIX). Fotos dos banners completos em site/img/items/.
   Pendente: Paulo conferir a categoria nova "Smartwatches" e os textos; estoque ficou em branco.
+- 2026-12-10 · Planejamento do fiado (Opus 5.5), validado pelo Paulo: §5.11 na especificação, fichas E10 (Opus) e E11 (Sonnet), PLANO atualizado. Dados no repositório privado `catalogo-fiado`.
+  Pendente: Paulo criar `catalogo-fiado` e incluí-lo na chave do GitHub; executar E10.

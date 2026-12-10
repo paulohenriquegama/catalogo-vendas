@@ -14,6 +14,8 @@
 | E7 | Teste real e acabamento | Claude + Paulo | **Sonnet 5.5** | baixo | E5, E6 | MVP aprovado (checklist §8) |
 | E8 | Fase 2: compartilhar em lote | Claude | **Sonnet 5.5** | médio | E7 | Seleção múltipla e artes em sequência |
 | E9 | Cadastro de produto por link (aprovado) | Claude + Paulo | **Sonnet 5.5** (Haiku no mecânico) | médio | E4, E6 | Skill que lê o anúncio, cadastra o produto e gera o kit OLX |
+| E10 | Fiado: dados, acesso e gravação | Claude + Paulo | **Opus 5.5** | médio | E07 | Repositório privado, `ledger.js`, PIN, fila sem internet, testes |
+| E11 | Fiado: telas, venda pelo catálogo e cobrança | Claude | **Sonnet 5.5** | médio | E10 | Painel, cliente, nova venda, pagamento, WhatsApp, exportação |
 
 Caminho crítico: E0 → E1 → E2 → E3 → E4 → E5 → E7. A E6 é paralela: o Paulo pode ir preenchendo a planilha assim que a E2 entregar o modelo.
 
@@ -21,6 +23,7 @@ Caminho crítico: E0 → E1 → E2 → E3 → E4 → E5 → E7. A E6 é paralela
 
 - **Opus 5.5** só na E4. É a etapa com mais armadilhas: canvas com CORS, fontes que precisam carregar antes do desenho, diferenças da Web Share API entre Android e iPhone, e o comportamento do WhatsApp com imagem + texto. Um erro aqui custa várias rodadas; o Opus acerta mais de primeira, o que no fim gasta menos.
 - **Sonnet 5.5** nas etapas de construção e design (E1, E2, E3, E7, E8). Qualidade de interface muito boa com custo bem menor que o Opus.
+- **Opus 5.5** também na E10: dinheiro, privacidade, conflito de gravação e fila sem internet. Um erro ali vira saldo errado de cliente, que é o pior tipo de erro neste módulo.
 - **Haiku 5.5** no que é mecânico (E5 publicação, E6 transformar lista em linhas de planilha e redimensionar fotos). Barato e rápido; a ficha já diz exatamente o que fazer.
 - O planejamento (esta pasta `docs/`) foi feito no Opus para que as etapas seguintes não precisem pensar arquitetura de novo.
 
@@ -42,6 +45,8 @@ Caminho crítico: E0 → E1 → E2 → E3 → E4 → E5 → E7. A E6 é paralela
 | E3 | Navegação completa com itens de exemplo. |
 | E4 | Uma postagem real de teste no próprio Status (pode apagar em seguida). |
 | E7 | Checklist final da §8 da especificação. |
+| E10 | Commits aparecendo só no `catalogo-fiado`; PIN funcionando. |
+| E11 | Telas do fiado no celular e uma cobrança de teste enviada para o próprio número. |
 
 ## Estimativa de esforço
 

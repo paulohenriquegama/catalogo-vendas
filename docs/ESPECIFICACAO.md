@@ -219,6 +219,105 @@ No detalhe, em modo vendedor, "Editar item e estoque" altera foto, nome, preço,
 - Prévias individuais por item (§5.9).
 - Contador simples de cliques em "Quero este" (sem dados pessoais).
 
+### §5.11 Gestão de fiado (área do administrador)
+
+Controle de quem comprou e ainda deve: cliente, data, itens do catálogo, valor, pagamentos parciais e saldo. Só o Paulo vê. Fica separado do modo vendedor (que é a parte de enviar para clientes).
+
+#### §5.11.1 Onde ficam os dados (privacidade)
+
+- O repositório `catalogo-vendas` é **público**: nada do fiado pode ir para ele (nem no código, nem em `site/data/`, nem em mensagem de commit).
+- Os dados ficam num **repositório privado separado**, `catalogo-fiado`, num único arquivo `fiado.json` (mais um `README.md`). O site publicado só tem o código da tela; sem a chave, não há dado nenhum para ver.
+- Leitura e gravação pela API do GitHub (`/contents/fiado.json`), com a **mesma chave fine-grained** do modo vendedor, acrescida do repositório `catalogo-fiado` (Contents: Read and write).
+- O Git guarda o histórico de cada alteração: serve de auditoria e de cópia de segurança.
+- Mensagens de commit genéricas, sem nome de cliente nem valor: `Fiado: nova venda`, `Fiado: pagamento`, `Fiado: cancelamento`, `Fiado: cliente`, `Fiado: configuração`.
+- Dados mínimos do cliente: nome, telefone (opcional) e observação.
+- Alternativas descartadas: planilha Google (exigiria login OAuth no site), arquivo criptografado no repositório público (perder a senha perde tudo; vazamento futuro da senha expõe o histórico), só `localStorage` (sem cópia, perde ao trocar de celular).
+
+#### §5.11.2 Acesso (separado do modo vendedor)
+
+- Rota própria `#/admin` (e `#/admin/cliente/<id>`), sem link visível para o cliente. Entrada: link "Gestão" no rodapé da home, que só aparece com o modo vendedor ligado, ou o atalho salvo no celular.
+- `isAdmin()` exige: modo vendedor ligado **e** PIN desbloqueado nesta sessão **e** chave com acesso ao `catalogo-fiado`.
+- PIN de 4 a 6 dígitos criado no primeiro acesso. Guarda-se só o hash SHA-256 com sal (`localStorage`). O desbloqueio vale até fechar o app ou 15 minutos sem uso (`sessionStorage` com carimbo de tempo).
+- "Esqueci o PIN": cria um novo depois de colar a chave do GitHub de novo.
+- Ao tocar no selo para "ver como o cliente", a gestão é bloqueada e nenhum botão de fiado aparece.
+- "Sair da gestão" bloqueia e apaga a cópia local dos dados do fiado.
+- O PIN protege contra alguém mexendo no celular; a proteção dos dados em si é o repositório privado.
+
+#### §5.11.3 Modelo de dados (`fiado.json`)
+
+```json
+{
+  "versao": 1,
+  "config": { "chave_pix": "", "prazo_dias": 30 },
+  "clientes": [
+    { "id": "C20261210143201k3", "nome": "Maria Souza", "telefone": "5586999998888",
+      "obs": "", "criado": "2026-12-10T14:32:01-03:00" }
+  ],
+  "vendas": [
+    { "id": "V20261210143205p9", "cliente": "C20261210143201k3", "data": "2026-12-10",
+      "vencimento": "2027-01-09",
+      "itens": [ { "area": "produtos", "id": "P002", "nome": "Fone Bluetooth Lenovo XT80", "qtd": 1, "preco": 12000 } ],
+      "total": 12000, "obs": "", "cancelada": null, "criado": "2026-12-10T14:32:05-03:00" }
+  ],
+  "pagamentos": [
+    { "id": "G20261210143205x1", "cliente": "C20261210143201k3", "data": "2026-12-10",
+      "valor": 5000, "forma": "pix", "obs": "entrada", "cancelado": null, "criado": "2026-12-10T14:32:05-03:00" }
+  ]
+}
+```
+
+- **Dinheiro sempre em centavos inteiros** (12000 = R$ 120,00). Nada de número com vírgula nas contas.
+- Ids gerados no aparelho: letra + `AAAAMMDDhhmmss` + 2 caracteres aleatórios. Não colidem e funcionam sem internet.
+- Cada item da venda guarda **cópia** de nome e preço do momento da venda (o catálogo pode mudar depois). `area` é `livros`, `produtos` ou `avulso` (item fora do catálogo, sem `id`).
+- `vencimento` é opcional (`""` = sem prazo).
+- Nada é apagado: cancelar grava `cancelada` / `cancelado` = `{ "em": "<data-hora>", "motivo": "..." }`.
+- `forma`: `pix`, `dinheiro`, `cartao` ou `outro`.
+
+#### §5.11.4 Regras de cálculo
+
+- Saldo do cliente = soma de `total` das vendas não canceladas − soma de `valor` dos pagamentos não cancelados.
+- O pagamento é do cliente, como numa caderneta. Para mostrar a situação de cada venda, os pagamentos são distribuídos da venda mais antiga para a mais nova: cada venda fica **paga**, **parcial** ou **em aberto**.
+- Venda **vencida**: tem vencimento, a data já passou e ainda falta pagar algo dela.
+- Pagamento maior que o saldo: recusado com mensagem (não existe crédito a favor do cliente nesta versão).
+- Cliente **quitado**: saldo zero. Continua no histórico.
+- Uma venda com entrada igual ao total já nasce paga: o mesmo cadastro serve para registrar vendas à vista, se o Paulo quiser.
+
+#### §5.11.5 Gravação, conflito e sem internet
+
+- Toda alteração é uma **operação** (`novoCliente`, `editarCliente`, `novaVenda`, `novoPagamento`, `cancelarVenda`, `cancelarPagamento`, `config`) com id próprio, aplicada por uma função pura `aplicar(db, op)` que ignora operação já aplicada (idempotente).
+- Gravar: ler `fiado.json` com o `sha` → aplicar as operações pendentes → `PUT` com o `sha`. Se o GitHub responder 409 ou 422 (arquivo mudou), relê e reaplica, até 3 vezes.
+- Sem internet: a operação vai para uma fila no `localStorage` (`fiado-fila`) e a tela já mostra o resultado. A fila é enviada ao abrir a gestão e no evento `online`. Aviso fixo "N alterações aguardando envio".
+- Cópia local do último `fiado.json` lido (`fiado-cache`) para abrir a gestão sem sinal.
+- O `sw.js` não intercepta `api.github.com` (já ignora outras origens; conferir).
+
+#### §5.11.6 Telas
+
+- **Painel `#/admin`**: total a receber, quantos clientes devem, valor vencido; lista de clientes com saldo (vencidos primeiro, depois a dívida mais antiga), com nome, saldo, data da compra mais antiga em aberto e selo "vencido"; busca por nome; filtro Em aberto / Quitados / Todos; botões "Nova venda fiado", "Exportar planilha" e "Configurações" (chave Pix, prazo padrão, trocar PIN, sair).
+- **Cliente `#/admin/cliente/<id>`**: nome, telefone, saldo em destaque; histórico em ordem de data com vendas (itens, total, situação, vencimento) e pagamentos (valor, forma); botões "Registrar pagamento", "Nova venda", "Cobrar no WhatsApp", "Editar cliente"; cancelar venda ou pagamento pede confirmação e motivo.
+- **Nova venda** (diálogo, reaproveitando o `openDialog` do editor): cliente (busca nos existentes ou "novo cliente" com nome e telefone); data (hoje); itens buscados no catálogo das duas áreas, inclusive esgotados, com preço sugerido (promoção, se houver, senão o preço) editável e quantidade, ou "item avulso"; total calculado; entrada opcional (valor e forma); vencimento (hoje + prazo padrão, editável, ou sem prazo); observação; "Baixar do estoque" marcado quando o item tem estoque numérico.
+- **Registrar pagamento**: valor (sugere o saldo), data (hoje), forma, observação.
+- **Ligação com o catálogo**: no detalhe do item, com a gestão desbloqueada, aparece "Vender fiado", que abre a Nova venda com o item já escolhido.
+- Estilo: tela neutra (`data-brand="home"`), mesmos componentes do site. Valores em `R$ 1.234,56`. Datas em `dd/mm/aaaa`.
+
+#### §5.11.7 Estoque, cobrança e exportação
+
+- **Estoque**: depois de gravar a venda, se "Baixar do estoque" estiver marcado, usa o `saveItem` existente para reduzir `estoque` do item no `catalogo-vendas`. Se falhar ou estiver sem internet, a venda continua gravada e aparece o aviso "Estoque não foi baixado".
+- **Cobrar no WhatsApp**: abre `wa.me/<telefone>` com o texto pronto; o Paulo revisa e envia. Modelo:
+  ```
+  Olá, {primeiro_nome}! Tudo bem?
+  Passando para lembrar do valor em aberto de R$ {saldo}:
+  • {item} ({data})
+  • {item} ({data})
+  {se houver chave_pix}Pode pagar pelo Pix: {chave_pix}
+  Qualquer dúvida, é só me chamar. Obrigado!
+  ```
+  Sem telefone cadastrado: copia o texto para a área de transferência.
+- **Exportar planilha**: baixa um CSV com uma linha por venda (data, cliente, itens, total, pago, saldo, vencimento, situação) e outro com os pagamentos, separados por `;` e valores com vírgula, para abrir no Excel.
+
+#### §5.11.8 Fora do escopo (por ora)
+
+Juros e multa, parcelas fixas, lembrete automático (o site é estático e não envia nada sozinho), relatórios por período, mais de um usuário.
+
 ---
 
 ## §6 Modelos de legenda
