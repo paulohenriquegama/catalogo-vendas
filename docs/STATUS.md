@@ -41,3 +41,4 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
 - 2026-12-16 · E06: cadastrado P015 (extensão padrão BR com 5 tomadas, 2 USB, 2 USB-C e interruptor em cada tomada, R$ 65,00). Foto de capa enviada pelo Paulo, convertida para 1200 px máximo.
 - 2026-12-16 · E06: cadastrado P016 (guarda-chuva automático dobrável com 12 varetas e proteção UV, categoria nova Acessórios, R$ 45,00). Foto de capa enviada pelo Paulo, convertida para 1200 px máximo.
 - 2026-12-16 · E06: cadastrado P017 (kit transmissor e receptor sem fio HDMI 4K com USB-C, alcance de 50 m, R$ 399,00). Imagem de capa enviada pelo Paulo, convertida para 1200 px máximo.
+- 2026-12-16 · E06: cadastrado P018 (mouse Baseus sem fio com Bluetooth 3.0/5.0 e 2.4G, 1600 DPI, silencioso, R$ 75,00). Imagem de capa enviada pelo Paulo, convertida para JPG.
