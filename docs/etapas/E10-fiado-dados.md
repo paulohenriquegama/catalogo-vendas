@@ -3,7 +3,7 @@
 **Modelo:** Opus 5.5 · **Esforço:** médio · **Sessão nova:** sim · **Depois de:** E07 (edição pelo vendedor) e das pendências do Paulo abaixo
 
 ## Antes de começar (Paulo)
-- [ ] Repositório privado `catalogo-fiado` criado no GitHub (ou autorizar o Claude a criar com `gh repo create paulohenriquegama/catalogo-fiado --private`).
+- [x] Repositório privado `catalogo-fiado` criado no GitHub em 2026-12-10 (branch `main`, só com README).
 - [ ] Chave fine-grained do modo vendedor editada para incluir `catalogo-fiado` (Contents: Read and write). Mesma chave, sem trocar no celular.
 
 ## Ler
