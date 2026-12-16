@@ -38,3 +38,4 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
 - 2026-12-16 · E06: cadastrado P013 (soquete de extensão padrão brasileiro com 3 tomadas, 2 USB e 1 USB-C, R$ 49,00). Foto principal baixada do anúncio do AliExpress e convertida para 960x960 px.
 - 2026-12-16 · E07: `tt-letras.webp` recomprimido (1062 px, 122 KB para 960 px, 79 KB, qualidade 80, transparência mantida); conferido lado a lado sobre fundo escuro, sem diferença visível.
 - 2026-12-16 · E06: cadastrado P014 (extensão elétrica com 6 tomadas, 4 USB-A e tomada universal, R$ 65,00). Foto de capa enviada pelo Paulo, convertida para 1200 px máximo.
+- 2026-12-16 · E06: cadastrado P015 (extensão padrão BR com 5 tomadas, 2 USB, 2 USB-C e interruptor em cada tomada, R$ 65,00). Foto de capa enviada pelo Paulo, convertida para 1200 px máximo.
