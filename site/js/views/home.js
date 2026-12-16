@@ -7,18 +7,19 @@ import { buildStoreMessage } from '../share/caption.js';
 export function renderHome(root, catalog) {
   root.innerHTML = `
   <div class="home">
+    <h1 class="sr-only">Catálogo Paulo Gama</h1>
     <div class="split">
       <a class="half" data-brand="ci" href="#/livros">
         <img class="logo-ci" src="img/brand/ci-logo-escuro.webp" alt="Cristão Integral">
         <h2 class="label">Livros</h2>
         <p class="tagline">Livros para uma fé que pensa e vive.</p>
-        <p class="count" data-count="livros">— itens</p>
+        <p class="count" data-count="livros">0 itens</p>
       </a>
       <a class="half" data-brand="techthe" href="#/produtos">
         <img class="logo-tt" src="img/brand/tt-letras.webp" alt="Loja Tech The">
         <h2 class="label">Produtos</h2>
         <p class="tagline">Produtos selecionados, preço justo.</p>
-        <p class="count" data-count="produtos">— itens</p>
+        <p class="count" data-count="produtos">0 itens</p>
       </a>
     </div>
     <footer class="home-footer">

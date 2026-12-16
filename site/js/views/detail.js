@@ -41,10 +41,10 @@ export function renderDetail(root, { area, id, catalog }) {
           <h1>${esc(item.nome)}</h1>${linhas}
           <p><span class="badge">${esc(estadoLabel(item.estado))}</span> ${item.categoria ? `<span class="badge">${esc(item.categoria)}</span>` : ''} ${stockBadge(item)}</p>
           <p class="detail-price">${priceHTML(item)}</p>
-          ${item.descricao ? `<p class="detail-desc">${esc(item.descricao)}</p>` : ''}
           ${item.variacoes ? `<p class="muted"><strong>Opções:</strong> ${esc(item.variacoes)}</p>` : ''}
           <a class="btn btn-primary btn-block" id="want" href="${buildWhatsAppOrderUrl(item, area, cfg)}" target="_blank" rel="noopener">${WA_ICON} Quero este</a>
           <div id="seller-actions" class="seller-actions">${isSeller() && item.estoque !== 0 ? `<button type="button" class="btn btn-primary" data-art="status">${ART_ICON} Postar no Status</button><button type="button" class="btn btn-secondary" data-art="group">${ART_ICON} Enviar para grupo</button>` : ''}${isSeller() ? '<button type="button" class="btn btn-secondary btn-block" data-edit>Editar item e estoque</button>' : ''}<button type="button" class="btn btn-secondary btn-block" data-referral>${SHARE_ICON} Indicar a um amigo</button></div>
+          ${item.descricao ? `<p class="detail-desc">${esc(item.descricao)}</p>` : ''}
           ${cfg.texto_entrega || cfg.texto_pagamento || cfg.endereco_retirada ? `<ul class="info-list">
             ${cfg.texto_entrega ? `<li><strong>Entrega:</strong> ${esc(cfg.texto_entrega)}</li>` : ''}
             ${cfg.endereco_retirada ? `<li><strong>Retirada:</strong> ${esc(cfg.endereco_retirada)}${/^https:\/\//.test(cfg.url_mapa || '') ? ` · <a href="${esc(cfg.url_mapa)}" target="_blank" rel="noopener">Ver no mapa</a>` : ''}</li>` : ''}

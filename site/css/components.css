@@ -3,15 +3,18 @@
 .btn-primary { background: var(--primary); color: var(--on-primary); }
 .btn-secondary { background: transparent; color: var(--primary); }
 .btn svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+.btn:not(:disabled):active, .chip:active { transform: translateY(1px); }
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover { filter: brightness(1.12); }
+  .btn-secondary:not(:disabled):hover { background: var(--surface); }
+  .chip:hover { border-color: var(--primary); }
+}
 
 /* Cabeçalho de área */
 .area-header { background: var(--hero-bg); color: var(--hero-text); padding: 1rem 0; }
-.area-header .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-
-
-.area-header .back { color: var(--hero-text); font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.area-header .container { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.area-header .back { color: var(--hero-text); font-weight: 600; font-size: .95rem; white-space: nowrap; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .area-title { padding: 2rem 0 .5rem; font-size: 2.2rem; }
-.under-construction { color: var(--muted); }
 
 /* Home dividida */
 .home { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -21,7 +24,7 @@
 .half .logo-ci { height: clamp(90px, 20vh, 170px); max-width: 82%; object-fit: contain; }
 .half .logo-tt { width: min(86%, 440px); height: auto; }
 .half .label { font-family: var(--font-head); font-weight: var(--head-weight); font-size: clamp(1.6rem, 5vw, 2.4rem); letter-spacing: .02em; margin: 0; color: var(--hero-accent); }
-.half .tagline { margin: 0; max-width: 24ch; color: var(--hero-text); font-size: 1.05rem; }
+.half .tagline { margin: 0; max-width: 24ch; text-wrap: balance; color: var(--hero-text); font-size: 1.05rem; }
 .half .count { margin: 0; color: var(--hero-muted); font-size: .95rem; }
 .half:hover, .half:focus-visible { flex-grow: 1.16; }
 .home-footer { background: var(--bg); color: var(--text); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; padding: .5rem 1rem; font-size: .9rem; }
@@ -38,17 +41,15 @@
 }
 
 /* Cabeçalho de área (revisado: início | logo | outra área) */
-.area-header .container { gap: .5rem; }
 .header-logo { display: inline-flex; }
 .area-header .header-logo img { height: 48px; width: auto; }
-.area-header .back { font-size: .95rem; white-space: nowrap; }
 .muted { color: var(--muted); }
 .notice { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem; color: var(--muted); }
 
 /* Listagem */
 .list-page { padding-bottom: 3rem; }
 .search input { width: 100%; min-height: 48px; padding: .6rem 1rem; border: 2px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 1rem var(--font-body); }
-.search input:focus { border-color: var(--primary); outline: none; }
+.search input:focus { border-color: var(--primary); }
 .chips { display: flex; gap: .5rem; overflow-x: auto; padding: .9rem 0 .4rem; scrollbar-width: thin; }
 .chip { flex: none; min-height: 44px; padding: .4rem 1rem; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--text); font: 600 .95rem var(--font-body); cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
@@ -57,12 +58,14 @@
 .card { min-width: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-decoration: none; color: var(--text); box-shadow: 0 2px 8px var(--shadow); }
 .card:hover { border-color: var(--primary); }
 .card-cover, .detail-cover { background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.card-cover { position: relative; }
+.badge-offer { position: absolute; top: .5rem; left: .5rem; z-index: 1; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .ratio-livros { aspect-ratio: 2 / 3; }
 .ratio-produtos { aspect-ratio: 1 / 1; }
 .card-cover img, .detail-cover img { width: 100%; height: 100%; object-fit: contain; }
 .cover-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--hero-bg); color: var(--hero-text); font: var(--head-weight) 1.4rem var(--font-head); }
 .card-body { padding: .7rem .8rem .9rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
-.card-title { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+.card-title { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
 .card-sub { margin: 0; color: var(--muted); font-size: .9rem; }
 .card-meta { display: flex; gap: .35rem; flex-wrap: wrap; }
 .badge { display: inline-block; padding: .1rem .6rem; border-radius: 999px; border: 1px solid var(--primary); color: var(--primary); font-size: .8rem; font-weight: 600; }
@@ -80,12 +83,17 @@
 .detail-info h1 { font-size: 2rem; }
 .detail-sub { margin: 0 0 .5rem; color: var(--muted); font-size: 1.05rem; }
 .detail-price .price-now { font-size: 1.7rem; }
-.detail-desc { white-space: pre-line; }
+.detail-desc { white-space: pre-line; margin-top: 1.2rem; }
 .btn-block { width: 100%; }
 .info-list { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; gap: .4rem; color: var(--muted); }
 .related { margin-top: 2.5rem; }
 .not-found { padding: 3rem 0; }
 
+@media (max-width: 767px) {
+  .detail-cover.ratio-livros { width: min(100%, calc(40dvh * 2 / 3)); }
+  .detail-cover.ratio-produtos { width: min(100%, 40dvh); }
+  .detail-info h1 { font-size: 1.7rem; }
+}
 @media (min-width: 768px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .detail-grid { grid-template-columns: minmax(0, 380px) 1fr; gap: 2.5rem; align-items: start; }
@@ -132,6 +140,7 @@ body:has(#seller-badge) .seller-link { display: none; }
 .share-close { width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--bg); color: var(--text); font-size: 1.1rem; cursor: pointer; }
 .share-preview { display: flex; align-items: center; justify-content: center; min-height: 240px; background: var(--bg); border-radius: var(--radius); padding: .5rem; }
 .share-preview img { max-height: 52dvh; width: auto; border-radius: calc(var(--radius) / 2); box-shadow: 0 2px 10px var(--shadow); }
+@media (min-width: 768px) { .share-modal:not(.edit-modal) .share-preview img { max-height: 38dvh; } }
 .share-actions { display: grid; gap: .5rem; margin: .8rem 0; }
 .btn:disabled { opacity: .5; cursor: wait; }
 .share-caption { display: grid; gap: .3rem; margin-bottom: .5rem; font-weight: 600; font-size: .9rem; color: var(--muted); }

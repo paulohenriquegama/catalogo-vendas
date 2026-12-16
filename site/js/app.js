@@ -8,6 +8,7 @@ import { AREAS } from './layout.js';
 import { checkSellerParam, renderSellerBadge, isSeller } from './seller.js';
 
 let catalog = null;
+const BASE_TITLE = document.title;
 const scrolls = new Map(); // posição de rolagem por hash
 let lastKey = null;
 
@@ -26,9 +27,13 @@ function route() {
   const view = isSeller() ? catalog : onlyInStock(catalog);
   if (AREAS[area]) {
     document.body.dataset.brand = AREAS[area].brand;
+    // Título da aba e do histórico. Rotas de gestão (fiado) devem usar título genérico, nunca nome de cliente.
+    const found = id && view[area].find(i => i.id === id);
+    document.title = `${found ? found.nome : AREAS[area].title} · ${BASE_TITLE}`;
     if (id) renderDetail(root, { area, id, catalog: view });
     else renderList(root, { area, params, catalog: view });
   } else {
+    document.title = BASE_TITLE;
     document.body.dataset.brand = 'home';
     renderHome(root, view);
   }
