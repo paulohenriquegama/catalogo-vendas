@@ -98,6 +98,7 @@ export function shareItem(item, area, format = 'status', config = {}) {
   }
 
   function close() {
+    window.removeEventListener('hashchange', close);
     state.token++;
     if (state.url) URL.revokeObjectURL(state.url);
     dlg.close();
@@ -142,6 +143,7 @@ export function shareItem(item, area, format = 'status', config = {}) {
     }
   });
   dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  window.addEventListener('hashchange', close); // "voltar" do celular fecha o modal
 
   dlg.showModal();
   generate(FORMATS[format] ? format : 'status');

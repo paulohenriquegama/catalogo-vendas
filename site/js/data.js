@@ -112,6 +112,9 @@ const emptyCatalog = () => ({ livros: [], produtos: [], config: { whatsapp: DEFA
 export async function loadCatalog({ onUpdate } = {}) {
   const cached = readCache();
   const refresh = fetchCatalog().then(fresh => {
+    // Com cache igual à rede, não troca nada: evita redesenhar a tela (perde foco da busca, pisca).
+    // Infinity (ordem) vira null nos dois lados do JSON, então a comparação é válida.
+    if (cached && JSON.stringify(fresh) === JSON.stringify(cached.data)) return current;
     writeCache(fresh);
     current = { ...fresh, fromCache: false };
     if (cached && onUpdate) onUpdate(current);

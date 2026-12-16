@@ -1,7 +1,7 @@
 // Service worker do Catálogo Pr. Paulo.
 // Guarda o site (HTML, CSS, JS, fontes, imagens) para abrir rápido.
 // Os CSVs da planilha não passam pelo cache: sempre vão à rede.
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_NAME = `catalogo-${CACHE_VERSION}`;
 const SHELL = [
   './',
@@ -45,6 +45,6 @@ self.addEventListener('fetch', event => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then(hit => hit || caches.match('index.html')))
+      .catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
   );
 });

@@ -31,3 +31,5 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
   Pendente: Paulo conferir a categoria nova "Smartwatches" e os textos; estoque ficou em branco.
 - 2026-12-10 · Planejamento do fiado (Opus 5.5), validado pelo Paulo: §5.11 na especificação, fichas E10 (Opus) e E11 (Sonnet), PLANO atualizado. Dados no repositório privado `catalogo-fiado`.
   Pendente: Paulo criar `catalogo-fiado` e incluí-lo na chave do GitHub; executar E10.
+- 2026-12-16 · E07 (Sonnet 5.5): correções da auditoria externa: grade e preço sem estouro a 360 px (`minmax(0,1fr)`), modal e foto ampliada fecham no Voltar, `loadCatalog` só redesenha se a rede trouxe dado diferente, SW com fallback só em navegação (cache v4), selo do vendedor com 44 px e espaço reservado, L012/L013 fora de `site/data/livros.csv`.
+  Pendente: commit 2 (layout do detalhe, home, cards, modal); decisões do Paulo: selo "Novo", endereço público (config.csv); edições pendentes no cache fica para a E11.
