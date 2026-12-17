@@ -1,11 +1,13 @@
 // Inicialização e roteador por hash:
 // #/, #/livros, #/produtos, #/livros/<id>, #/produtos/<id>  (lista aceita ?q=...&cat=...)
+// #/admin e #/admin/cliente/<id>: gestão de fiado (só modo vendedor + PIN; código em js/fiado/, carregado sob demanda)
 import { loadCatalog, onlyInStock } from './data.js';
 import { renderHome } from './views/home.js';
 import { renderList } from './views/list.js';
 import { renderDetail } from './views/detail.js';
 import { AREAS } from './layout.js';
 import { checkSellerParam, renderSellerBadge, isSeller } from './seller.js';
+import { isAdmin } from './fiado/access.js';
 
 let catalog = null;
 const BASE_TITLE = document.title;
@@ -24,6 +26,8 @@ function route() {
   renderSellerBadge();
   if (lastKey !== null) scrolls.set(lastKey, window.scrollY);
   const { area, id, params } = parseHash();
+  isAdmin(); // sem o selo do vendedor, tranca a gestão
+  if (area === 'admin') { routeAdmin(root); return; }
   const view = isSeller() ? catalog : onlyInStock(catalog);
   if (AREAS[area]) {
     document.body.dataset.brand = AREAS[area].brand;
@@ -39,6 +43,21 @@ function route() {
   }
   lastKey = location.hash;
   window.scrollTo(0, scrolls.get(location.hash) || 0);
+}
+
+let adminSeq = 0;
+function routeAdmin(root) {
+  if (!isSeller()) { location.replace('#/'); return; } // sem modo vendedor, volta para a home
+  // Título genérico: nunca nome de cliente na aba nem no histórico.
+  document.title = `Gestão · ${BASE_TITLE}`;
+  document.body.dataset.brand = 'home';
+  const [, sub, cid] = location.hash.replace(/^#\/?/, '').split('?')[0].split('/');
+  const clienteId = sub === 'cliente' && cid ? decodeURIComponent(cid) : '';
+  // A tela já está aberta nesta rota (o catálogo terminou de atualizar): não apaga o que foi digitado.
+  if (lastKey === location.hash && isAdmin() && root.querySelector('#adm')) return;
+  const seq = ++adminSeq;
+  import('./fiado/tela-provisoria.js').then(m => { if (seq === adminSeq) { m.renderAdmin(root, clienteId); window.scrollTo(0, 0); } });
+  lastKey = location.hash;
 }
 
 // A lista troca a URL sem navegar (busca/filtro): mantém a chave de rolagem em dia.

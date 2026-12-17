@@ -1,7 +1,7 @@
 // Service worker do Catálogo Pr. Paulo.
 // Guarda o site (HTML, CSS, JS, fontes, imagens) para abrir rápido.
 // Os CSVs da planilha não passam pelo cache: sempre vão à rede.
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const CACHE_NAME = `catalogo-${CACHE_VERSION}`;
 const SHELL = [
   './',
@@ -30,7 +30,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) return; // inclui api.github.com (fiado e edições): nunca passa pelo cache
 
   // Planilha (CSV): rede sempre, sem cache.
   if (url.pathname.includes('/data/') || url.pathname.endsWith('.csv')) return;
