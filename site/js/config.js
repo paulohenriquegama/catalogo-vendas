@@ -8,5 +8,7 @@ export const SHEET_CSV = {
 };
 export const SELLER_CODE = 'paulo2026'; // código do modo vendedor (#/?vendedor=<codigo>)
 export const GITHUB = { owner: 'paulohenriquegama', repo: 'catalogo-vendas', branch: 'main' }; // onde o modo vendedor grava as edições
+// Gestão de fiado (§5.11): repositório PRIVADO, separado do catálogo. Nada de cliente vai para o repositório público.
+export const FIADO = { owner: 'paulohenriquegama', repo: 'catalogo-fiado', branch: 'main', path: 'fiado.json' };
 export const DEFAULT_WHATSAPP = ''; // somente dígitos com DDI; usado se a aba config não trouxer "whatsapp"
 export const WHATSAPP_GREETING = 'Olá, Paulo! Vim pelo catálogo.';

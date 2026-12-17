@@ -25,6 +25,7 @@ export function renderHome(root, catalog) {
     <footer class="home-footer">
       <span>Catálogo Paulo Gama</span>
       ${isSeller() ? '<button type="button" class="btn btn-primary" id="send-store">Enviar catálogo</button>' : '<button type="button" class="seller-link" id="seller-enter">Área do vendedor</button>'}
+      ${isSeller() ? '<a class="admin-link" href="#/admin">Gestão</a>' : ''}
       <a class="btn btn-secondary" id="wa-geral" href="#/">${WA_ICON} WhatsApp</a>
     </footer>
   </div>`;

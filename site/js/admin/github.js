@@ -4,13 +4,14 @@ import { GITHUB } from '../config.js';
 import { parseCSV } from '../data.js';
 
 const KEY = 'gh-token';
-const API = `https://api.github.com/repos/${GITHUB.owner}/${GITHUB.repo}`;
+const apiBase = r => `https://api.github.com/repos/${r.owner}/${r.repo}`;
 
 export const getToken = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 export const setToken = t => { try { t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY); } catch { /* armazenamento bloqueado */ } };
 
-async function api(path, { method = 'GET', body, raw = false } = {}) {
-  const res = await fetch(API + path, {
+// `repo` = { owner, repo, branch }; sem ele, o repositório do catálogo (comportamento original).
+async function api(path, { method = 'GET', body, raw = false, repo = GITHUB } = {}) {
+  const res = await fetch(apiBase(repo) + path, {
     method,
     cache: 'no-store',
     headers: {
@@ -22,6 +23,7 @@ async function api(path, { method = 'GET', body, raw = false } = {}) {
   if (!res.ok) {
     const err = new Error(`GitHub: HTTP ${res.status}`);
     err.status = res.status;
+    err.repo = repo.repo;
     throw err;
   }
   return raw ? res.text() : res.json();
@@ -30,9 +32,11 @@ async function api(path, { method = 'GET', body, raw = false } = {}) {
 /** Mensagem em português para mostrar ao vendedor. */
 export function explainError(err) {
   if (err.status === 401) return 'A chave de acesso é inválida ou venceu. Troque a chave.';
+  // Repositório privado fora da chave: o GitHub responde 404, não 403.
+  if (err.status === 404 && err.repo && err.repo !== GITHUB.repo) return `A chave não inclui o repositório ${err.repo}. Edite a chave no GitHub e acrescente esse repositório (Contents: Read and write).`;
   if (err.status === 403 || err.status === 404) return 'A chave não tem permissão de escrita neste repositório (Contents: Read and write).';
   if (err.status === 409 || err.status === 422) return 'O catálogo mudou enquanto você editava. Toque em Salvar de novo.';
-  if (!err.status) return err.message === 'Failed to fetch' || err.message === 'Load failed' ? 'Sem conexão. Tente de novo.' : err.message;
+  if (!err.status) return err instanceof TypeError || err.message === 'Failed to fetch' || err.message === 'Load failed' ? 'Sem conexão. Tente de novo.' : err.message;
   return `Não foi possível falar com o GitHub (erro ${err.status}).`;
 }
 
@@ -99,4 +103,47 @@ export async function saveItem(area, id, changes, photoBase64) {
   // Sem force: se alguém gravou no meio, o GitHub recusa em vez de sobrescrever.
   await api(`/git/refs/heads/${GITHUB.branch}`, { method: 'PATCH', body: { sha: commit.sha } });
   return all;
+}
+
+// ---- JSON em outro repositório (fiado, §5.11) ----
+
+const toBase64 = text => {
+  const bytes = new TextEncoder().encode(text); // UTF-8 correto para acentos
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+const fromBase64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+/** Confere se a chave enxerga o repositório (404 = a chave não o inclui). Lança o erro do GitHub. */
+export const checkRepo = repo => api('', { repo });
+
+/**
+ * Lê um JSON do repositório. Devolve { data, sha }.
+ * Arquivo inexistente (repositório acessível): { data: null, sha: null }.
+ */
+export async function readJSON(repo, path) {
+  let meta;
+  try {
+    meta = await api(`/contents/${path}?ref=${repo.branch}`, { repo });
+  } catch (err) {
+    if (err.status !== 404) throw err;
+    await checkRepo(repo); // 404 aqui = a chave não inclui o repositório (lança); senão só falta o arquivo
+    return { data: null, sha: null };
+  }
+  const text = meta.content && meta.encoding === 'base64'
+    ? fromBase64(meta.content)
+    : await api(`/contents/${path}?ref=${repo.branch}`, { repo, raw: true }); // arquivos acima de 1 MB não vêm em base64
+  return { data: JSON.parse(text), sha: meta.sha };
+}
+
+/**
+ * Grava um JSON (um commit). `sha` = versão lida (null para criar o arquivo).
+ * Se o arquivo mudou, o GitHub responde 409 ou 422 e nada é sobrescrito. Devolve { sha } novo.
+ */
+export async function writeJSON(repo, path, data, sha, message) {
+  const body = { message, content: toBase64(JSON.stringify(data, null, 2) + '\n'), branch: repo.branch };
+  if (sha) body.sha = sha;
+  const res = await api(`/contents/${path}`, { method: 'PUT', body, repo });
+  return { sha: res.content.sha };
 }
