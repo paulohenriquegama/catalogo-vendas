@@ -37,7 +37,7 @@ async function shrinkPhoto(file) {
   }
 }
 
-function openDialog(title) {
+export function openDialog(title) {
   const dlg = document.createElement('dialog');
   dlg.className = 'share-modal edit-modal';
   dlg.setAttribute('aria-label', title);

@@ -155,15 +155,84 @@ body:has(#seller-badge) .seller-link { display: none; }
 .lightbox-close { position: absolute; top: .75rem; right: .75rem; min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: var(--surface); color: var(--text); font-size: 1.2rem; cursor: pointer; }
 body.lightbox-open { overflow: hidden; }
 
-/* Gestão de fiado: tela provisória da E10 (a E11 substitui) */
-.adm { max-width: 40rem; margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; color: var(--text); }
-.adm h1, .adm h2 { margin: 0; font-family: var(--font-head); }
-.adm-status { font-size: .9rem; color: var(--muted); }
-.adm-status.warn { color: var(--text); font-weight: 700; }
-.adm-msg { min-height: 1.4em; font-weight: 600; }
-.adm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
-.adm-list li { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.adm form { display: grid; gap: .5rem; padding: .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-.adm input, .adm select { min-height: 44px; padding: .4rem .75rem; font: 1rem var(--font-body); }
-.adm .btn { min-height: 44px; }
+/* Gestão de fiado (E11): telas e diálogos, tema neutro (data-brand="home") */
 .admin-link { color: inherit; opacity: .7; font-size: .8rem; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
+
+.fiado { padding-block: .5rem 3rem; color: var(--text); }
+body:has(#seller-badge) .fiado { padding-bottom: 5.5rem; } /* espaço para o selo fixo */
+.fiado-topo { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; }
+.fiado-topo .btn { min-height: 44px; padding: .3rem 1rem; font-size: .9rem; }
+.fiado-titulo { margin: .25rem 0 .75rem; font: var(--head-weight) 1.7rem var(--font-head); }
+.fiado-sub-titulo { margin: 1.2rem 0 .5rem; font: var(--head-weight) 1.2rem var(--font-head); }
+.fiado-status { margin: 0 0 .5rem; font-size: .9rem; color: var(--muted); }
+.fiado-status.warn { color: var(--text); font-weight: 700; }
+.fiado-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .25rem 0; font-weight: 600; color: var(--text); }
+.fiado-aviso .btn { min-height: 44px; padding: .2rem .8rem; }
+.fiado-resumo { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; margin-bottom: .9rem; }
+.fiado-card { display: grid; gap: .15rem; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.fiado-card span { font-size: .78rem; color: var(--muted); }
+.fiado-card strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+.fiado-card-venc { border-color: var(--text); border-width: 2px; }
+.fiado-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .9rem; }
+.fiado-acoes .btn:first-child { grid-column: 1 / -1; }
+.fiado-busca, .fiado-form input:not([type="checkbox"]), .fiado-form select, .fiado-form textarea { width: 100%; min-height: 44px; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); font: 1rem var(--font-body); }
+.fiado-busca { background: var(--surface); }
+.fiado-clientes, .fiado-historico, .fiado-lista, .fiado-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.fiado-linha { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 56px; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; text-decoration: none; }
+.fiado-linha-venc { border-color: var(--text); border-width: 2px; }
+.fiado-nome { display: grid; gap: .1rem; min-width: 0; }
+.fiado-nome strong { overflow-wrap: anywhere; }
+.fiado-nome small { color: var(--muted); }
+.fiado-valor { display: flex; align-items: center; gap: .5rem; flex: none; }
+.fiado-selo { display: inline-block; padding: .1rem .55rem; border: 1.5px solid var(--line); border-radius: 999px; font: 700 .75rem var(--font-body); color: var(--muted); white-space: nowrap; }
+.fiado-selo-venc { background: var(--text); border-color: var(--text); color: var(--bg); }
+.fiado-selo-paga, .fiado-selo-ok { border-color: var(--text); color: var(--text); }
+.fiado-selo-parcial, .fiado-selo-aberto { border-color: var(--text); color: var(--text); background: var(--bg); }
+.fiado-saldo { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; padding: .9rem 1rem; margin-bottom: .9rem; border: 2px solid var(--text); border-radius: var(--radius); background: var(--surface); }
+.fiado-saldo span:first-child { color: var(--muted); font-weight: 600; }
+.fiado-saldo strong { font-size: 1.8rem; font-family: var(--font-head); }
+.fiado-saldo-ok { border-color: var(--line); }
+.fiado-carta { display: grid; gap: .4rem; padding: .75rem .85rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.fiado-carta p { margin: 0; }
+.fiado-carta-pag { border-left: 4px solid var(--text); }
+.fiado-carta-topo { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.fiado-itens { gap: .15rem; }
+.fiado-linha-valores { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.fiado-carta .btn { min-height: 44px; justify-self: start; padding: .3rem 1rem; font-size: .9rem; }
+.fiado-cancelado { opacity: .7; }
+.fiado-cancelado .fiado-itens, .fiado-cancelado .fiado-linha-valores { text-decoration: line-through; }
+.fiado-msg { min-height: 1.4em; font-weight: 600; }
+.fiado-pin .fiado-form, .fiado-esqueci .fiado-form { padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.fiado-pin .fiado-form label { display: grid; gap: .25rem; font-weight: 600; font-size: .9rem; }
+.fiado-esqueci { margin-top: 1rem; }
+.fiado-esqueci summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+/* Diálogos */
+.fiado-modal { width: min(100% - 1.5rem, 520px); }
+.fiado-form { gap: .8rem; }
+.fiado-form select { appearance: auto; }
+.fiado-bloco { display: grid; gap: .5rem; margin: 0; padding: .6rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.fiado-bloco legend { padding: 0 .3rem; font-weight: 700; }
+.fiado-lista li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.fiado-lista li .btn { min-height: 44px; padding: .2rem .9rem; flex: none; }
+.fiado-escolhido { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.fiado-escolhido .btn { min-height: 44px; padding: .2rem .9rem; }
+.fiado-novo { display: grid; gap: .6rem; }
+.fiado-novo label, .fiado-form label { display: grid; gap: .25rem; font-weight: 600; font-size: .9rem; }
+.fiado-fixo { margin: 0; }
+.fiado-lista .fiado-item { display: grid; gap: .4rem; justify-content: stretch; }
+.fiado-item-linha { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .5rem; align-items: end; width: 100%; }
+.fiado-item-linha .fiado-sub { grid-column: 1 / 3; font-weight: 700; }
+.fiado-item-linha .btn { grid-column: 3; grid-row: 1 / 3; min-width: 44px; padding: 0 .8rem; }
+.fiado-avulso { display: grid; gap: .5rem; }
+.fiado-avulso > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.fiado-avulso[open] { gap: .5rem; }
+.fiado-total { margin: 0; font-size: 1.1rem; }
+.fiado [hidden], .fiado-modal [hidden] { display: none !important; }
+.fiado-form label.fiado-check { display: flex; align-items: center; gap: .5rem; font-weight: 600; min-height: 44px; }
+.fiado-form .fiado-check input { width: 22px; min-height: 22px; height: 22px; flex: none; padding: 0; }
+.fiado-check small { font-weight: 400; color: var(--muted); }
+@media (min-width: 768px) {
+  .fiado { max-width: 760px; }
+  .fiado-acoes { grid-template-columns: repeat(3, auto); justify-content: start; }
+  .fiado-acoes .btn:first-child { grid-column: auto; }
+}
