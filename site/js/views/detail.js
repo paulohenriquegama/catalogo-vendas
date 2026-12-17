@@ -4,6 +4,7 @@ import { esc, priceHTML, estadoLabel, WA_ICON } from '../util.js';
 import { buildWhatsAppOrderUrl } from '../whatsapp.js';
 import { cardHTML, attachCoverFallback, stockBadge } from './list.js';
 import { isSeller } from '../seller.js';
+import { isAdmin } from '../fiado/access.js';
 import { openEditor } from '../admin/editor.js';
 import { attachZoom } from '../zoom.js';
 import { shareItem, shareReferral } from '../share/share.js';
@@ -43,7 +44,7 @@ export function renderDetail(root, { area, id, catalog }) {
           <p class="detail-price">${priceHTML(item)}</p>
           ${item.variacoes ? `<p class="muted"><strong>Opções:</strong> ${esc(item.variacoes)}</p>` : ''}
           <a class="btn btn-primary btn-block" id="want" href="${buildWhatsAppOrderUrl(item, area, cfg)}" target="_blank" rel="noopener">${WA_ICON} Quero este</a>
-          <div id="seller-actions" class="seller-actions">${isSeller() && item.estoque !== 0 ? `<button type="button" class="btn btn-primary" data-art="status">${ART_ICON} Postar no Status</button><button type="button" class="btn btn-secondary" data-art="group">${ART_ICON} Enviar para grupo</button>` : ''}${isSeller() ? '<button type="button" class="btn btn-secondary btn-block" data-edit>Editar item e estoque</button>' : ''}<button type="button" class="btn btn-secondary btn-block" data-referral>${SHARE_ICON} Indicar a um amigo</button></div>
+          <div id="seller-actions" class="seller-actions">${isSeller() && item.estoque !== 0 ? `<button type="button" class="btn btn-primary" data-art="status">${ART_ICON} Postar no Status</button><button type="button" class="btn btn-secondary" data-art="group">${ART_ICON} Enviar para grupo</button>` : ''}${isSeller() ? '<button type="button" class="btn btn-secondary btn-block" data-edit>Editar item e estoque</button>' : ''}${isAdmin() ? '<button type="button" class="btn btn-secondary btn-block" data-fiado>Vender fiado</button>' : ''}<button type="button" class="btn btn-secondary btn-block" data-referral>${SHARE_ICON} Indicar a um amigo</button></div>
           ${item.descricao ? `<p class="detail-desc">${esc(item.descricao)}</p>` : ''}
           ${cfg.texto_entrega || cfg.texto_pagamento || cfg.endereco_retirada ? `<ul class="info-list">
             ${cfg.texto_entrega ? `<li><strong>Entrega:</strong> ${esc(cfg.texto_entrega)}</li>` : ''}
@@ -60,6 +61,7 @@ export function renderDetail(root, { area, id, catalog }) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.art) shareItem(item, area, b.dataset.art, cfg);
     else if (b.hasAttribute('data-edit')) openEditor(item, area, catalog, () => renderDetail(root, { area, id, catalog }));
+    else if (b.hasAttribute('data-fiado') && isAdmin()) import('../fiado/forms.js').then(m => m.abrirVendaDoItem(item, area, () => catalog, () => renderDetail(root, { area, id, catalog })));
     else if (b.hasAttribute('data-referral')) shareReferral(item, area, cfg);
   });
 }

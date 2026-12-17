@@ -56,7 +56,7 @@ function routeAdmin(root) {
   // A tela já está aberta nesta rota (o catálogo terminou de atualizar): não apaga o que foi digitado.
   if (lastKey === location.hash && isAdmin() && root.querySelector('#adm')) return;
   const seq = ++adminSeq;
-  import('./fiado/tela-provisoria.js').then(m => { if (seq === adminSeq) { m.renderAdmin(root, clienteId, () => catalog); window.scrollTo(0, 0); } });
+  import('./fiado/views.js').then(m => { if (seq === adminSeq) { m.renderAdmin(root, clienteId, () => catalog); window.scrollTo(0, 0); } });
   lastKey = location.hash;
 }
 
