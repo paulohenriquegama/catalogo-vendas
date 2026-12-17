@@ -1,9 +1,9 @@
 // Tela PROVISÓRIA da E10: só prova leitura e gravação do fiado. A E11 troca por telas finais.
 // Nunca põe nome de cliente em document.title nem na URL (só o id).
-import { esc } from '../util.js';
+import { esc, norm } from '../util.js';
 import { getToken, setToken } from '../admin/github.js';
 import { isAdmin, temPin, criarPin, entrar, esqueciPin, sair } from './access.js';
-import { readMoney, fmtMoney } from './money.js';
+import { readMoney, fmtMoney, moneyField } from './money.js';
 import * as L from './ledger.js';
 
 const dmy = iso => iso ? iso.split('-').reverse().join('/') : '';
@@ -15,7 +15,8 @@ function ouvir() {
   desenhar = null;
 }
 
-export function renderAdmin(root, clienteId = '') {
+/** `getCatalog` devolve o catálogo já carregado (ou null); lido na hora da busca, pois pode chegar depois da tela. */
+export function renderAdmin(root, clienteId = '', getCatalog = () => null) {
   ouvir();
   if (!isAdmin()) return renderPin(root);
   L.carregar();
@@ -49,7 +50,49 @@ export function renderAdmin(root, clienteId = '') {
   desenhar = pintar;
   window.addEventListener('fiadochange', pintar);
 
-  $('#adm-forms').innerHTML = clienteId ? formsCliente() : formNovoCliente();
+  $('#adm-forms').innerHTML = clienteId ? formsCliente(L.db().config.prazo_dias) : formNovoCliente();
+
+  // ---- carrinho da Nova venda (itens do catálogo e avulsos) ----
+  const carrinho = [];
+  const pintarCarrinho = () => {
+    const ul = $('#carrinho');
+    if (!ul) return;
+    ul.innerHTML = carrinho.map((i, n) => `<li><span>${esc(i.nome)}${i.area === 'avulso' ? ' (avulso)' : ''}</span>
+      <span><input data-qtd="${n}" value="${i.qtd}" inputmode="numeric" size="2" aria-label="Quantidade" style="width:3.5rem">
+      <input data-preco="${n}" value="${esc(moneyField(i.preco))}" inputmode="decimal" aria-label="Preço" style="width:6rem">
+      <button type="button" class="btn btn-secondary" data-rm="${n}" aria-label="Tirar">✕</button></span></li>`).join('') || '<li>Nenhum item ainda. Busque no catálogo acima.</li>';
+    totalCarrinho();
+  };
+  const totalCarrinho = () => {
+    const t = carrinho.reduce((s, i) => s + (Number.isInteger(i.qtd) && Number.isInteger(i.preco) ? i.qtd * i.preco : 0), 0);
+    const el = $('#total'); if (el) el.textContent = fmtMoney(t);
+  };
+  const adicionar = item => {
+    const ja = carrinho.find(i => i.area === item.area && i.id && i.id === item.id);
+    if (ja) ja.qtd++; else carrinho.push(item);
+    pintarCarrinho();
+  };
+  const buscar = () => {
+    const q = norm($('#busca').value), cat = getCatalog(), ul = $('#resultados');
+    if (!q) { ul.innerHTML = ''; return; }
+    if (!cat) { ul.innerHTML = '<li>Catálogo ainda carregando...</li>'; return; }
+    const achados = ['produtos', 'livros'].flatMap(area => cat[area].map(i => ({ area, i })))
+      .filter(({ i }) => norm(i.nome).includes(q) || norm(i.id) === q).slice(0, 8);
+    ul.innerHTML = achados.map(({ area, i }) => `<li><span>${esc(i.nome)} · ${fmtMoney(Math.round((i.preco_promo ?? i.preco) * 100))}${i.estoque === 0 ? ' · esgotado' : i.estoque != null ? ` · estoque ${i.estoque}` : ''}</span>
+      <button type="button" class="btn btn-primary" data-add="${area}:${esc(i.id)}">Adicionar</button></li>`).join('') || '<li>Nada encontrado.</li>';
+  };
+  if (clienteId) {
+    pintarCarrinho();
+    $('#busca').addEventListener('input', buscar);
+    $('#busca').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+    adm.addEventListener('input', e => {
+      const n = e.target.dataset;
+      if (n.qtd !== undefined) carrinho[n.qtd].qtd = /^\d+$/.test(e.target.value.trim()) ? Number(e.target.value) : NaN;
+      else if (n.preco !== undefined) { const v = readMoney(e.target.value); carrinho[n.preco].preco = v === '' ? 0 : (v ?? NaN); }
+      else return;
+      totalCarrinho();
+    });
+  }
   pintar();
   L.sincronizar();
 
@@ -65,15 +108,15 @@ export function renderAdmin(root, clienteId = '') {
       if (f.id === 'f-cliente') {
         registrar(L.Ops.novoCliente({ nome: f.nome.value, telefone: f.telefone.value }));
       } else if (f.id === 'f-venda') {
-        const preco = readMoney(f.valor.value);
-        if (!preco) throw new Error('Confira o valor da venda.');
+        if (!carrinho.length) throw new Error('Adicione ao menos um item.');
         const ent = readMoney(f.entrada.value);
         if (ent === null) throw new Error('Confira o valor da entrada.');
         registrar(L.Ops.novaVenda({
-          cliente: clienteId, vencimento: f.vencimento.value,
-          itens: [{ area: 'avulso', nome: f.nome.value, qtd: 1, preco }],
+          cliente: clienteId, vencimento: f.vencimento.value, obs: f.obs.value,
+          itens: carrinho.map(i => ({ area: i.area, id: i.id, nome: i.nome, qtd: i.qtd, preco: i.preco })),
           entrada: ent ? { valor: ent, forma: 'pix' } : null,
         }));
+        carrinho.length = 0; pintarCarrinho(); $('#resultados').innerHTML = '';
       } else if (f.id === 'f-pagamento') {
         const valor = readMoney(f.valor.value);
         if (!valor) throw new Error('Confira o valor do pagamento.');
@@ -85,7 +128,16 @@ export function renderAdmin(root, clienteId = '') {
   adm.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.id === 'adm-sync') L.sincronizar();
+    if (b.dataset.add) {
+      const [area, id] = b.dataset.add.split(':'), it = getCatalog()?.[area].find(x => x.id === id);
+      if (it) adicionar({ area, id: it.id, nome: it.nome, qtd: 1, preco: Math.round((it.preco_promo ?? it.preco) * 100) });
+    } else if (b.dataset.rm !== undefined) { carrinho.splice(Number(b.dataset.rm), 1); pintarCarrinho(); }
+    else if (b.id === 'add-avulso') {
+      const f = b.form, preco = readMoney(f.av_valor.value);
+      if (!f.av_nome.value.trim() || !preco) { msg('Item avulso: informe nome e valor.'); return; }
+      msg(''); adicionar({ area: 'avulso', nome: f.av_nome.value.trim(), qtd: 1, preco }); f.av_nome.value = f.av_valor.value = '';
+    }
+    else if (b.id === 'adm-sync') L.sincronizar();
     else if (b.id === 'adm-sair') {
       const r = sair();
       if (!r.apagado && r.pendentes && confirm(`Há ${r.pendentes} alterações ainda não enviadas. Sair apaga essas alterações. Sair mesmo assim?`)) sair({ forcar: true });
@@ -120,9 +172,19 @@ const formNovoCliente = () => `<form id="f-cliente"><h2>Novo cliente</h2>
   <input name="nome" placeholder="Nome" required autocomplete="off"><input name="telefone" placeholder="Telefone (opcional)" inputmode="tel" autocomplete="off">
   <button class="btn btn-primary" type="submit">Salvar cliente</button></form>`;
 
-const formsCliente = () => `<form id="f-venda"><h2>Nova venda</h2>
-  <input name="nome" placeholder="O que foi vendido" required autocomplete="off"><input name="valor" placeholder="Valor (R$)" inputmode="decimal" required autocomplete="off">
-  <input name="entrada" placeholder="Entrada (opcional)" inputmode="decimal" autocomplete="off"><label>Vencimento (opcional) <input name="vencimento" type="date"></label>
+const addDias = (iso, n) => { const [a, m, d] = iso.split('-').map(Number); return L.hojeISO(new Date(a, m - 1, d + n)); };
+
+const formsCliente = prazo => `<form id="f-venda"><h2>Nova venda</h2>
+  <input id="busca" type="search" placeholder="Buscar produto ou livro do catálogo" autocomplete="off">
+  <ul class="adm-list" id="resultados"></ul>
+  <ul class="adm-list" id="carrinho"></ul>
+  <details><summary>Item avulso (fora do catálogo)</summary>
+    <input name="av_nome" placeholder="Nome do item" autocomplete="off"><input name="av_valor" placeholder="Valor (R$)" inputmode="decimal" autocomplete="off">
+    <button type="button" class="btn btn-secondary" id="add-avulso">Adicionar avulso</button></details>
+  <p>Total: <strong id="total">R$ 0,00</strong></p>
+  <input name="entrada" placeholder="Entrada (opcional)" inputmode="decimal" autocomplete="off">
+  <label>Vencimento <input name="vencimento" type="date" value="${prazo ? addDias(L.hojeISO(), prazo) : ''}"></label>
+  <input name="obs" placeholder="Observação (opcional)" autocomplete="off">
   <button class="btn btn-primary" type="submit">Salvar venda</button></form>
   <form id="f-pagamento"><h2>Registrar pagamento</h2>
   <input name="valor" placeholder="Valor (R$)" inputmode="decimal" required autocomplete="off">
