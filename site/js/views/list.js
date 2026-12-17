@@ -82,7 +82,9 @@ export function renderList(root, { area, params, catalog }) {
   }
 
   function draw() {
-    chips.innerHTML = ['', ...cats].map(c =>
+    const all = ['', ...cats];
+    if (chips.children.length === all.length) { [...chips.children].forEach((b, i) => b.setAttribute('aria-pressed', String(all[i] === state.cat))); } // atualiza no lugar para a cor poder transitar
+    else chips.innerHTML = all.map(c =>
       `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === state.cat}">${c ? esc(c) : 'Todas'}</button>`).join('');
     const q = norm(state.q);
     const list = items.filter(i =>
@@ -91,6 +93,7 @@ export function renderList(root, { area, params, catalog }) {
     grid.innerHTML = seller
       ? list.map(i => `<div class="card-wrap">${cardHTML(i)}${i.estoque === 0 ? '' : `<button type="button" class="card-share" data-share-id="${esc(i.id)}" aria-label="Gerar arte de ${esc(i.nome)}" title="Gerar arte para o WhatsApp">${ART_ICON}</button>`}</div>`).join('')
       : list.map(cardHTML).join('');
+    grid.classList.toggle('enter', !grid.dataset.drawn); grid.dataset.drawn = '1'; // escalonado so na 1a pintura
     attachCoverFallback(grid, area);
     shown = list;
     const available = list.filter(i => i.estoque !== 0).length;

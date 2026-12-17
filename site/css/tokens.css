@@ -1,5 +1,9 @@
 /* Única fonte de cores e fontes. Valores em docs/IDENTIDADE.md.
    Seletores sem "body" para que as metades da home herdem a marca. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
 [data-brand="ci"] {
   --bg: #FBF8F1; --surface: #FFFFFF; --text: #1D2A26; --muted: #5B6B65;
   --primary: #1A3C34; --on-primary: #F3F0E6; --accent: #8A6A2C; --on-accent: #FFFFFF;
