@@ -1,11 +1,9 @@
 // Monta a legenda para o WhatsApp (§6).
-import { brl, estadoLabel, norm } from '../util.js';
+import { estadoLabel, norm, priceText } from '../util.js';
 import { itemUrl } from '../whatsapp.js';
 
-/** "R$ 59,90" ou, com promoção, "de R$ 69,90 por R$ 59,90". */
-export function formatPrice(item) {
-  return item.preco_promo ? `de ${brl(item.preco)} por ${brl(item.preco_promo)}` : brl(item.preco);
-}
+/** "R$ 59,90" ou, com dois preços, "R$ 54,90 no Pix ou R$ 59,90 no cartão". */
+export const formatPrice = priceText;
 
 /** Corta em palavra inteira e termina com "…" quando passa do limite. */
 export function shortText(text, max = 140) {

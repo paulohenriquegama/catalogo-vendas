@@ -2,8 +2,8 @@
 
 ## Onde estamos
 
-- **Etapa:** 2, Direção, concluída. Parada A respondida em 18/12/2026: **Direção 2, "Hoje no catálogo"**. `DESIGN.md` escrito e conferido.
-- **Próximo passo:** Etapa 3, Tela-chave, numa conversa nova (`/fabrica-design continuar`). Proposta: o início do catálogo (site) e a tela "Hoje" do sistema. Primeiro o esboço sem cor, depois a tela real, com prints em 360, 768 e 1280 px e os estados vazio e erro. Depois, a Parada B.
+- **Etapa:** 3, Tela-chave, construída em 18/12/2026: o início do catálogo (site) e a tela "Hoje" do sistema. **Parada B aprovada pelo Paulo em 18/12/2026.** `DESIGN.md` atualizado com o que está no código e conferido (29 pares, 0 pontos a ver).
+- **Próximo passo:** Etapa 4, demais telas, numa conversa nova (`/fabrica-design continuar`). Ordem sugerida: lista e detalhe do catálogo, depois fiado e ficha do cliente, depois formulários e a arte de compartilhar.
 - **Modo:** Criar ou redesenhar, em projeto existente.
 - **Ramo:** `claude/redesenho-catalogo-e5cfb3` (worktree). Nada enviado ao GitHub.
 - **Atualizado em:** 18/12/2026.
@@ -144,6 +144,24 @@ Página: `.fabrica/direcoes.html` (pasta ignorada pelo git). Prints: `.fabrica/p
 
 Conferências feitas: detector da Impeccable (letras abaixo de 11 px corrigidas; ficaram avisos aceitos: faixa que corre na Direção 1, sobrancelhas acima de títulos, cartão dentro de cartão no sistema da Direção 2, que são escolhas de maquete); contraste de 19 pares de cor, todos de 4,73:1 para cima; sem rolagem lateral em 360 px.
 
+## Etapa 3: tela-chave (18/12/2026)
+
+Esboço sem cor: `.fabrica/esboco.html` (print `esboco.png`). Telas reais no ramo, sem commit:
+
+- **Início do catálogo (`#/`):** destaques do dia em formato de Status (troca a cada 5 s, pausa no botão ou segurando o dedo, laterais voltam e avançam, arrastar troca, parado com "reduzir movimento"), estantes de livros e de produtos, busca nos dois catálogos, contato e condições. Estados: carregando (esqueleto), erro sem cópia, catálogo vazio, busca sem resultado.
+- **Sistema (`#/admin`):** tela Hoje (divulgar hoje, fiado separado em já venceu e a vencer, quem cobrar), barra de abas Hoje, Fiado, Vender, Catálogo e Divulgar (vira coluna em tela larga), e a tela Divulgar com Status e Grupo por item. Estados: fiado carregando, sem internet, vazio e em dia. Fiado e cliente continuam com a tela antiga, agora dentro das abas (`#/admin/fiado`).
+- **No site todo:** preço com nome ("no Pix" e "no cartão") na lista, no detalhe, na mensagem do "Quero este" e na legenda; selo "Oferta" retirado; campo do editor renomeado para "Preço no Pix"; letras só Cormorant Garamond e Inter; selo do vendedor escondido dentro do sistema (resolve o G4 ali).
+
+Medido nesta conversa (navegador isolado, sem internet externa, GitHub simulado, clientes fictícios):
+- "Quero este" do destaque termina a 588 px numa tela de 360x640, sem rolar.
+- Sem rolagem lateral em 360, 390, 768 e 1280 px.
+- Troca automática depois de 5 s, pausa mantida, e parado com "reduzir movimento".
+- Fiado do exemplo: R$ 2.566,00 já vencido e R$ 180,00 a vencer, conferidos à mão contra os dados.
+- Roteiro curto: abrir como cliente, entrar como vendedor pelo link, salvar uma venda (enviada ao GitHub simulado) e salvar outra sem internet (fica na fila, com aviso). Nenhum erro no console.
+- Detector da Impeccable: sobraram só as sombras e o fundo do botão de pausa, que não estão nos valores do `DESIGN.md`.
+
+Prints em `.fabrica/prints/`: `folha-inicio-celular.png`, `folha-hoje-celular.png`, `folha-tablet-768.png`, `tela-inicio-1280.png`, `tela-hoje-1280.png`.
+
 ## Decisões
 
 | Data | Decisão | Quem |
@@ -158,6 +176,9 @@ Conferências feitas: detector da Impeccable (letras abaixo de 11 px corrigidas;
 | 18/12/2026 | Objetivo: um pequeno ecossistema que une livros, produtos e fiado, além do catálogo | Paulo |
 | 18/12/2026 | Parada A: segue a Direção 2, "Hoje no catálogo" | Paulo |
 | 18/12/2026 | Letras: só Cormorant Garamond e Inter; Archivo e Source Sans 3 saem (regra de duas famílias e menos arquivo para baixar). Confirmar ao ver a tela-chave | Fábrica, a confirmar na Parada B |
+| 18/12/2026 | Telas-chave: início do catálogo e tela Hoje do sistema | Fábrica (proposta aceita com o "continuar") |
+| 18/12/2026 | Destaques do dia: os itens marcados como destaque; com menos de 4, completa com os próximos da ordem | Paulo, na Parada B |
+| 18/12/2026 | Tela-chave aprovada (início do catálogo e tela Hoje), com Cormorant Garamond e Inter como únicas letras | Paulo, na Parada B |
 | 18/12/2026 | Entra no plano: disparo diário programado de produtos no Status e em grupos do WhatsApp (viabilidade a pesquisar) | Paulo |
 
 ## Perguntas ao Paulo
@@ -170,10 +191,15 @@ Respondidas em 18/12/2026 (ver Decisões). Pergunta aberta: qual direção segui
 - [x] Escolha da direção (Parada A): Direção 2.
 - [ ] Verificador do Google para o `DESIGN.md`: não rodou, porque ainda não foi autorizado nem instalado. O `conferir-design` passou: 29 pares de componente e 4 pares citados no texto, sem referência quebrada.
 - [ ] Arquivo extra da Impeccable (`.impeccable/design.json`) não foi escrito; só é útil para o painel dela.
-- [ ] Layout em telas largas (768 e 1280 px) está só descrito no `DESIGN.md`; precisa ser provado na tela-chave.
+- [x] Layout em telas largas provado na tela-chave (768 e 1280 px).
+- [x] Parada B: aprovada em 18/12/2026.
+- [x] `DESIGN.md` atualizado com o aprovado (palco, telas largas, véus do palco, preço com nome, cartões do disparo e do fiado).
+- [ ] Guardar a etapa 3 num commit, quando o Paulo pedir. Nada foi enviado ao GitHub.
+- [ ] Conteúdo do Paulo: só 2 itens estão marcados como destaque (L001 e P001); o ideal é marcar de 4 a 6. A condição de pagamento na planilha diz "Pix ou dinheiro" e não fala do cartão.
+- [ ] Etapa 4: lista, detalhe, telas do fiado e do cliente, formulários (G3, digitado que se perde), arte de compartilhar (ainda mostra "de/por" no preço), estados de erro da lista e do detalhe (G5).
 - [ ] Pesquisar a viabilidade do disparo programado: o site é estático e não roda nada sozinho; o WhatsApp limita automação de Status e de grupos. Nada foi pesquisado ainda.
 - [ ] Trocar "Envio rápido para todo o Brasil" nas fotos P008 a P012 (conteúdo, não tela).
 - [ ] Decidir se o endereço residencial completo e o CEP continuam públicos no site (`site/data/config.csv`). Já constava como decisão pendente no `STATUS.md`.
 - [ ] Paulo testar no celular dele, com dados fictícios: nova venda com o teclado aberto, botão Voltar e compartilhamento.
 - [ ] Conseguir o logo da Tech The em vetor, se a identidade ficar.
-- [ ] Não testado nas direções: celular de verdade, leitor de tela, comportamento do movimento com toque (pausa) e com redução de movimento ligada.
+- [ ] Não testado: celular de verdade (iPhone e Android), toque real (segurar e arrastar o destaque foram feitos só por código), leitor de tela, navegador interno do WhatsApp, folha de compartilhamento real, teclado do celular aberto sobre a nova venda. Os prints do sistema foram tirados com o robô isolado do diagnóstico, porque o `navegador` da fábrica não consegue ligar o GitHub simulado antes de a página abrir.

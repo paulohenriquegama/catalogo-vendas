@@ -138,11 +138,11 @@ components:
   story-stage-tt:
     backgroundColor: "{colors.tt-night}"
     textColor: "{colors.tt-sand}"
-    height: "230px"
+    height: "250px"
   story-stage-ci:
     backgroundColor: "{colors.ci-green}"
     textColor: "{colors.ci-on-green}"
-    height: "230px"
+    height: "250px"
   price-tt:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.tt-orange}"
@@ -239,7 +239,7 @@ components:
 
 # Design System: Catálogo de Vendas do Paulo
 
-Direção escolhida pelo Paulo em 18/12/2026 (Direção 2 da Parada A). Este arquivo vem antes do código: os valores abaixo são o alvo da tela-chave. Depois da Parada B, ele é atualizado com o que for aprovado de fato. Quem usa, o que vende e o que não pode se perder está no `PRODUCT.md`.
+Direção escolhida pelo Paulo em 18/12/2026 (Direção 2 da Parada A). A tela-chave (início do catálogo e tela Hoje do sistema) foi aprovada pelo Paulo na Parada B, em 18/12/2026, e os valores abaixo são os que estão no código. Componente novo entra aqui antes de ser usado. Quem usa, o que vende e o que não pode se perder está no `PRODUCT.md`.
 
 ## Overview
 
@@ -319,11 +319,11 @@ Celular primeiro, a partir de 360px de largura.
 
 - **Margens:** 16px nas laterais (lg). O cartão de destaque usa 12px (md) para ganhar largura.
 - **Ritmo vertical:** múltiplos de 4px (xs 4, sm 8, md 12, lg 16, xl 24, xxl 32). Entre blocos da página, 24px.
-- **Início do catálogo, de cima para baixo:** topo com o nome da casa e a busca, fila de destaques em bolinhas (62px), destaque do dia (palco de 230px mais o corpo com preço e botões), estante do Cristão Integral e estante da Tech The.
+- **Início do catálogo, de cima para baixo:** topo com o nome da casa e a busca, fila de destaques em bolinhas (62px), destaque do dia (palco de 180 a 250px, conforme a altura da tela, mais o corpo com preço e botões), estante do Cristão Integral e estante da Tech The.
 - **Regra de dobra:** a 360x640 o botão "Quero este" do destaque precisa aparecer sem rolar. Se não couber, o palco diminui, nunca o botão.
 - **Estantes:** rolagem horizontal; capas de 80x120px com 10px entre elas. A última capa aparece cortada, para mostrar que há mais.
-- **Sistema:** barra de abas fixa embaixo (70px) com Hoje, Catálogo, Vender (botão central de 56px), Fiado e Divulgar. O conteúdo deixa 70px livres no fim para não ficar sob a barra.
-- **Telas largas (a validar na tela-chave):** de 768px em diante, o destaque e a primeira estante ficam lado a lado, com largura máxima de 1120px. De 1024px em diante, a barra de abas do sistema vira uma coluna lateral.
+- **Sistema:** barra de abas fixa embaixo (70px, mais a margem segura do iPhone) com Hoje, Fiado, Vender (botão central de 56px), Catálogo e Divulgar. O conteúdo deixa 78px livres no fim para não ficar sob a barra.
+- **Telas largas (aprovadas):** de 768px em diante, o destaque fica numa coluna de 360px à esquerda e as duas estantes empilhadas à direita, com largura máxima de 1180px; de 1100px em diante, a coluna do destaque cresce para 420px e o palco para 300px. A busca vira um campo aberto no topo. No sistema, de 900px em diante, o cartão do disparo e o do fiado ficam lado a lado; de 1024px em diante, a barra de abas vira uma coluna lateral de 96px.
 
 ## Elevation & Depth
 
@@ -335,8 +335,10 @@ Quase plano. A profundidade vem do contraste entre papel e folha e de sombras ma
 - **Capa na estante** (`0 6px 12px -6px rgba(0,0,0,.6)`): capas e fotos nas estantes.
 - **Botão flutuante** (`0 8px 16px -8px rgba(0,0,0,.6)`): só o botão "Vender".
 
+**Véus sobre o palco escuro** (não são cores de texto): barrinhas de progresso em branco a 35% (`rgba(255,255,255,.35)`), com a parte cheia em branco; fundo do botão de pausa em preto a 35% (`rgba(0,0,0,.35)`), para o ícone branco aparecer sobre qualquer foto.
+
 ### Named Rules
-**The Movimento com Freio Rule.** Só uma coisa se move sozinha por tela: o destaque do dia (5 segundos por item, com as barrinhas de progresso). Tocar pausa; tocar de novo segue; arrastar para o lado troca. Com "reduzir movimento" ligado no celular, nada se move: aparece o primeiro destaque, parado, com setas. Ao abrir, as estantes deslizam uma vez (até 1,1s, curva `cubic-bezier(.23, 1, .32, 1)`). A foto do destaque pode "respirar" de leve, no máximo 4px. Nada se move por baixo de um texto que a pessoa está lendo.
+**The Movimento com Freio Rule.** Só uma coisa se move sozinha por tela: o destaque do dia (5 segundos por item, com as barrinhas de progresso). O botão de pausa no canto pausa e segue; segurar o dedo pausa enquanto segura; tocar na lateral esquerda volta e na direita avança; arrastar para o lado troca. A troca também para quando o destaque sai da tela ou o app vai para segundo plano. Com "reduzir movimento" ligado no celular, nada se move: o destaque começa pausado e troca só pelo toque. Ao abrir, as estantes deslizam uma vez (até 1,1s, curva `cubic-bezier(.23, 1, .32, 1)`). A foto do destaque pode "respirar" de leve, no máximo 4px. Nada se move por baixo de um texto que a pessoa está lendo.
 
 ## Shapes
 
@@ -365,16 +367,19 @@ Tinta com texto branco, 48px. Salvar venda, registrar pagamento. Desativado: 40%
 Pílulas de 40px de altura (área de toque de 44px com a margem). Ativa: tinta com texto branco. Inativa: folha com borda.
 
 ### Destaques do dia (assinatura)
-Fila de bolinhas de 62px com a foto e uma legenda curta embaixo, rolando na horizontal. Abaixo, o cartão de destaque: barrinhas de progresso no alto, palco escuro da marca com a foto e o logo da marca no canto, e o corpo em folha com título, preço com nome, condição em cinza e os botões. Tocar numa bolinha leva ao destaque dela.
+Fila de bolinhas de 62px com a foto e uma legenda curta embaixo, rolando na horizontal. Abaixo, o cartão de destaque: barrinhas de progresso no alto, palco escuro da marca com a foto e o logo da marca no alto, logo abaixo das barrinhas (como no Status, para não cobrir a foto), e o corpo em folha com título, preço com nome, condição em cinza e os botões. Tocar numa bolinha leva ao destaque dela. Os itens são os marcados como destaque na planilha (até 6), alternando livros e produtos; com menos de 4, completa com os próximos da ordem.
+
+### Preço com nome
+Preço do Pix grande, seguido do selo "no Pix" (Inter 11px, negrito, maiúsculas, espaçado, na cor do texto). Embaixo, em cinza e 13px: "ou R$ X no cartão". Sem preço de cartão, só o valor. Na mensagem do WhatsApp e na legenda: "R$ Y no Pix ou R$ X no cartão".
 
 ### Estante
 Faixa inteira na cor da marca, título em Cormorant à esquerda, "Ver os 13" à direita, capas rolando na horizontal. Uma por marca.
 
 ### Cartão do disparo
-Fundo noite, texto em areia, selo amarelo "Programado", miniaturas dos itens do dia e para onde vai (Status e grupos). Função futura: até a pesquisa técnica, o cartão mostra a fila do dia e um botão para postar com um toque.
+Fundo noite, texto em areia, selo amarelo "Disparo automático em estudo", miniaturas de 48x60px dos itens do dia, uma frase curta e o botão "Preparar", que leva à tela Divulgar. Lá cada item tem os botões "Status" e "Grupo", que montam a arte e a legenda na hora. O disparo programado é função futura: o selo só muda quando ele existir de verdade.
 
 ### Cartão do fiado
-Folha com dois números lado a lado: "Já venceu" em vermelho e "A vencer" em tinta. Abaixo, a lista de quem deve, com o valor e a data em cinza, e o botão "Cobrar" ou "Ver".
+Folha com dois números lado a lado: "Já venceu" em vermelho e "A vencer" em tinta. Abaixo, "Para cobrar": até 4 clientes com valor vencido, o nome numa linha (cortado com reticências) e "R$ X vencido desde dd/mm/aaaa" em vermelho, com o botão "Ver" que abre a ficha. Estados: esqueleto ao carregar, "Tentar de novo" sem internet, "Registrar a primeira venda" quando vazio e uma frase tranquila quando ninguém está atrasado.
 
 ### Campos
 48px de altura, folha, borda de 1,5px na Linha, rótulo sempre visível acima. Foco: borda em tinta. Erro: borda e mensagem em vermelho logo abaixo do campo, dizendo como corrigir.

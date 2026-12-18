@@ -109,7 +109,7 @@ export function openEditor(item, area, catalog, onSaved) {
         <label>Nome<input name="nome" value="${esc(row[nameKey])}"></label>
         <div class="edit-row">
           <label>Preço (R$)<input name="preco" inputmode="decimal" value="${esc(row.preco)}"></label>
-          <label>Promoção (R$)<input name="preco_promo" inputmode="decimal" value="${esc(row.preco_promo)}"></label>
+          <label>Preço no Pix (R$)<input name="preco_promo" inputmode="decimal" value="${esc(row.preco_promo)}"></label>
         </div>
         <label>Categoria<input name="categoria" list="edit-cats" value="${esc(row.categoria)}"></label>
         <datalist id="edit-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>

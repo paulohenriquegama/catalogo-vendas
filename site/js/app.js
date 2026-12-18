@@ -1,13 +1,15 @@
 // Inicialização e roteador por hash:
 // #/, #/livros, #/produtos, #/livros/<id>, #/produtos/<id>  (lista aceita ?q=...&cat=...)
-// #/admin e #/admin/cliente/<id>: gestão de fiado (só modo vendedor + PIN; código em js/fiado/, carregado sob demanda)
+// #/admin (Hoje), #/admin/fiado, #/admin/cliente/<id> e #/admin/divulgar: sistema do Paulo
+// (só modo vendedor + PIN; código em js/system/ e js/fiado/, carregado sob demanda)
 import { loadCatalog, onlyInStock } from './data.js';
-import { renderHome } from './views/home.js';
+import { renderHome, renderHomeLoading } from './views/home.js';
 import { renderList } from './views/list.js';
 import { renderDetail } from './views/detail.js';
 import { AREAS } from './layout.js';
 import { checkSellerParam, renderSellerBadge, isSeller } from './seller.js';
 import { isAdmin } from './fiado/access.js';
+import { renderSystemNav, removeSystemNav } from './system/nav.js';
 
 let catalog = null;
 const BASE_TITLE = document.title;
@@ -27,7 +29,9 @@ function route() {
   if (lastKey !== null) scrolls.set(lastKey, window.scrollY);
   const { area, id, params } = parseHash();
   isAdmin(); // sem o selo do vendedor, tranca a gestão
+  document.body.dataset.area = area === 'admin' ? 'admin' : '';
   if (area === 'admin') { routeAdmin(root); return; }
+  removeSystemNav();
   const view = isSeller() ? catalog : onlyInStock(catalog);
   if (AREAS[area]) {
     document.body.dataset.brand = AREAS[area].brand;
@@ -55,8 +59,16 @@ function routeAdmin(root) {
   const clienteId = sub === 'cliente' && cid ? decodeURIComponent(cid) : '';
   // A tela já está aberta nesta rota (o catálogo terminou de atualizar): não apaga o que foi digitado.
   if (lastKey === location.hash && isAdmin() && root.querySelector('#adm')) return;
-  const seq = ++adminSeq;
-  import('./fiado/views.js').then(m => { if (seq === adminSeq) { m.renderAdmin(root, clienteId, () => catalog); window.scrollTo(0, 0); } });
+  const seq = ++adminSeq, getCatalog = () => catalog;
+  const tela = !isAdmin() ? 'pin' : sub === 'cliente' || sub === 'fiado' ? 'fiado' : sub === 'divulgar' ? 'divulgar' : 'hoje';
+  if (tela === 'pin') removeSystemNav();
+  Promise.all([import('./fiado/views.js'), import('./system/today.js'), import('./fiado/forms.js')]).then(([fiado, today, forms]) => {
+    if (seq !== adminSeq) return;
+    if (tela === 'pin' || tela === 'fiado') fiado.renderAdmin(root, clienteId, getCatalog);
+    else today.renderToday(root, { view: tela, getCatalog });
+    if (tela !== 'pin') renderSystemNav(tela, () => forms.openNovaVenda({ clienteId, getCatalog }));
+    window.scrollTo(0, 0);
+  });
   lastKey = location.hash;
 }
 
@@ -66,6 +78,8 @@ window.addEventListener('urlsync', () => { lastKey = location.hash; });
 window.addEventListener('hashchange', route);
 window.addEventListener('scroll', () => { if (lastKey !== null) scrolls.set(lastKey, window.scrollY); }, { passive: true });
 
+// Sem cópia no aparelho, o início mostra o esqueleto enquanto o catálogo chega (antes ficava em branco).
+if (!parseHash().area) renderHomeLoading(document.getElementById('app'));
 loadCatalog({ onUpdate: c => { catalog = c; route(); } }).then(c => { catalog = c; route(); });
 
 // Service worker: cache do site para abrir rápido (ver sw.js).

@@ -38,7 +38,7 @@ export function renderAdmin(root, clienteId = '', getCatalog = () => null) {
   if (!isAdmin()) return renderPin(root);
   L.carregar();
   root.innerHTML = `<div class="container fiado" id="adm">
-    <p class="fiado-topo">${clienteId ? '<a class="crumb" href="#/admin">← Painel</a>' : '<a class="crumb" href="#/">← Catálogo</a>'}
+    <p class="fiado-topo">${clienteId ? '<a class="crumb" href="#/admin/fiado">← Fiado</a>' : '<span></span>'}
       <button type="button" class="btn btn-secondary" data-acao="sync">Sincronizar</button></p>
     <p class="fiado-status" data-status role="status"></p>
     <div data-avisos></div>

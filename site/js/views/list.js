@@ -29,7 +29,7 @@ export function stockBadge(item) {
 export function cardHTML(item) {
   const sub = item.autor ? `<p class="card-sub">${esc(item.autor)}</p>` : (item.marca_produto ? `<p class="card-sub">${esc(item.marca_produto)}</p>` : '');
   return `<a class="card" href="#/${item.area}/${encodeURIComponent(item.id)}">
-    <div class="card-cover ratio-${item.area}">${item.preco_promo ? '<span class="badge badge-offer">Oferta</span>' : ''}${item.imagem ? coverHTML(item).replace('<img ', '<img data-cover ') : '<div class="cover-fallback">' + AREAS[item.area].title + '</div>'}</div>
+    <div class="card-cover ratio-${item.area}">${item.imagem ? coverHTML(item).replace('<img ', '<img data-cover ') : '<div class="cover-fallback">' + AREAS[item.area].title + '</div>'}</div>
     <div class="card-body">
       <h3 class="card-title">${esc(item.nome)}</h3>${sub}
       <div class="card-meta"><span class="badge">${esc(estadoLabel(item.estado))}</span>${item.destaque ? '<span class="badge badge-star">Destaque</span>' : ''}${stockBadge(item)}</div>
