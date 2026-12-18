@@ -20,12 +20,12 @@ export const avisosEstoque = [];
 const avisar = () => window.dispatchEvent(new CustomEvent('fiadochange'));
 
 /** Diálogo com um formulário. `aoEnviar(form, ui)` lança Error para mostrar a mensagem e chama ui.close() quando der certo. */
-function abrirForm({ titulo, corpo, botao = 'Salvar', aoEnviar }) {
-  const ui = openDialog(titulo);
+function abrirForm({ titulo, corpo, rodape = '', botao = 'Salvar', aoEnviar }) {
+  const ui = openDialog(titulo, { guard: true });
   ui.dlg.classList.add('fiado-modal');
-  ui.body.innerHTML = `<form class="edit-form fiado-form" novalidate>${corpo}
-    <p class="notice" data-erro role="alert" hidden></p>
-    <button class="btn btn-primary btn-block" type="submit">${esc(botao)}</button></form>`;
+  ui.body.innerHTML = `<form class="edit-form fiado-form" novalidate><div class="dlg-fields">${corpo}</div>
+    <div class="dlg-foot"><p class="notice" data-erro role="alert" hidden></p>${rodape}
+    <button class="btn btn-primary btn-block" type="submit">${esc(botao)}</button></div></form>`;
   const form = ui.body.querySelector('form'), erro = form.querySelector('[data-erro]');
   const falhar = msg => { erro.textContent = msg; erro.hidden = false; erro.scrollIntoView({ block: 'nearest' }); };
   form.addEventListener('submit', async e => {
@@ -82,6 +82,7 @@ export function openNovaVenda({ clienteId = '', item = null, area = '', getCatal
 
   const { ui, form: f, falhar } = abrirForm({
     titulo: 'Nova venda fiado', botao: 'Salvar venda',
+    rodape: '<p class="fiado-total">Total <strong data-total>R$ 0,00</strong></p>',
     corpo: `
     <fieldset class="fiado-bloco"><legend>Cliente</legend>
       ${clienteId ? `<p class="fiado-fixo"><strong>${esc(nomeFixo || 'Cliente')}</strong></p>` : `
@@ -95,7 +96,6 @@ export function openNovaVenda({ clienteId = '', item = null, area = '', getCatal
         <label>Telefone com DDD (opcional)<input name="novo_tel" inputmode="tel" autocomplete="off" placeholder="86 99999-8888"></label>
       </div>`}
     </fieldset>
-    <label>Data da venda<input type="date" name="data" value="${hoje}" required></label>
     <fieldset class="fiado-bloco"><legend>Itens</legend>
       <input type="search" name="busca" placeholder="Buscar produto ou livro do catálogo" autocomplete="off" aria-label="Buscar item">
       <ul class="fiado-lista" data-resultados></ul>
@@ -105,16 +105,16 @@ export function openNovaVenda({ clienteId = '', item = null, area = '', getCatal
         <label>Valor (R$)<input name="av_valor" inputmode="decimal" autocomplete="off"></label>
         <button type="button" class="btn btn-secondary" data-add-avulso>Adicionar avulso</button>
       </details>
-      <p class="fiado-total">Total: <strong data-total>R$ 0,00</strong></p>
     </fieldset>
     <div class="edit-row">
       <label>Entrada (R$, opcional)<input name="entrada" inputmode="decimal" autocomplete="off"></label>
       <label>Forma<select name="forma">${opcoesForma('pix')}</select></label>
     </div>
     <div class="edit-row">
+      <label>Data da venda<input type="date" name="data" value="${hoje}" required></label>
       <label>Vencimento<input type="date" name="vencimento" value="${venc0}"></label>
-      <label class="fiado-check"><input type="checkbox" name="sem_prazo"${venc0 ? '' : ' checked'}> Sem prazo</label>
     </div>
+    <label class="fiado-check"><input type="checkbox" name="sem_prazo"${venc0 ? '' : ' checked'}> Sem prazo para pagar</label>
     <label>Observação (opcional)<input name="obs" autocomplete="off"></label>
     <label class="fiado-check" data-estoque-bloco hidden><input type="checkbox" name="baixar" checked> <span>Baixar do estoque <small data-estoque-lista></small></span></label>`,
     aoEnviar: async () => {
@@ -360,7 +360,7 @@ export function openConfig() {
     try { await trocarPin(pinForm.atual.value, pinForm.novo.value); ui.close(); toast('PIN trocado.'); }
     catch (err) { erro.textContent = err.message; erro.hidden = false; }
   });
-  ui.body.querySelector('[data-sair]').addEventListener('click', () => { ui.close(); sairDaGestao(); });
+  ui.body.querySelector('[data-sair]').addEventListener('click', () => { ui.close().then(sairDaGestao); });
 }
 
 // ---------- Exportar planilha ----------

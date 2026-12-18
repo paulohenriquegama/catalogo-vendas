@@ -1,13 +1,10 @@
-// Listagem de uma área com busca, chips de categoria e grade de cards (§5.2).
-import { AREAS, areaHeader } from '../layout.js';
-import { esc, norm, priceHTML, estadoLabel, ART_ICON, SHARE_ICON } from '../util.js';
+// Lista de uma área: faixa da marca, busca, categorias e cartões (DESIGN.md › Faixa da marca, Cartão de item).
+import { AREAS } from '../layout.js';
+import { esc, norm, priceHTML, estadoNota, ART_ICON, SHARE_ICON } from '../util.js';
 import { isSeller } from '../seller.js';
 import { shareItem, shareText } from '../share/share.js';
 import { buildListMessage } from '../share/caption.js';
-
-function coverHTML(item) {
-  return `<img src="${esc(item.imagem)}" alt="${esc(item.nome)}" loading="lazy">`;
-}
+import { pageTop, pageFooter, stateBlock, wireRetry, rememberList, ICON_SEARCH } from './page.js';
 
 export function attachCoverFallback(root, area) {
   root.querySelectorAll('img[data-cover]').forEach(img => {
@@ -23,41 +20,70 @@ export function attachCoverFallback(root, area) {
 /** Selo de estoque, só no modo vendedor. */
 export function stockBadge(item) {
   if (!isSeller() || item.estoque === null || item.estoque === undefined) return '';
-  return item.estoque === 0 ? '<span class="badge badge-out">Esgotado (oculto)</span>' : `<span class="badge">Estoque: ${item.estoque}</span>`;
+  return item.estoque === 0 ? '<span class="tag tag-out">Esgotado (oculto)</span>' : `<span class="tag">Estoque: ${item.estoque}</span>`;
 }
 
 export function cardHTML(item) {
-  const sub = item.autor ? `<p class="card-sub">${esc(item.autor)}</p>` : (item.marca_produto ? `<p class="card-sub">${esc(item.marca_produto)}</p>` : '');
-  return `<a class="card" href="#/${item.area}/${encodeURIComponent(item.id)}">
-    <div class="card-cover ratio-${item.area}">${item.imagem ? coverHTML(item).replace('<img ', '<img data-cover ') : '<div class="cover-fallback">' + AREAS[item.area].title + '</div>'}</div>
-    <div class="card-body">
-      <h3 class="card-title">${esc(item.nome)}</h3>${sub}
-      <div class="card-meta"><span class="badge">${esc(estadoLabel(item.estado))}</span>${item.destaque ? '<span class="badge badge-star">Destaque</span>' : ''}${stockBadge(item)}</div>
+  const a = AREAS[item.area];
+  const by = item.autor || item.marca_produto || '';
+  const nota = estadoNota(item.estado);
+  const tags = `${nota ? `<span class="tag">${esc(nota)}</span>` : ''}${stockBadge(item)}`;
+  return `<a class="pg-card" data-brand="${a.brand}" href="#/${item.area}/${encodeURIComponent(item.id)}">
+    <span class="pg-cover ratio-${item.area}">${item.imagem ? `<img data-cover src="${esc(item.imagem)}" alt="" loading="lazy">` : `<span class="cover-fallback">${esc(a.title)}</span>`}</span>
+    <span class="pg-card-body">
+      <span class="pg-card-title">${esc(item.nome)}</span>
+      ${by ? `<span class="pg-by">${esc(by)}</span>` : ''}
+      ${tags ? `<span class="pg-tags">${tags}</span>` : ''}
       ${priceHTML(item)}
-    </div></a>`;
+    </span></a>`;
 }
+
+const bandHTML = area => {
+  const a = AREAS[area];
+  return `<section class="pg-band" data-brand="${a.brand}"><img src="${a.logo}" alt="${esc(a.alt)}"><h1>${esc(a.title)}</h1></section>`;
+};
 
 export function renderList(root, { area, params, catalog }) {
   const a = AREAS[area];
   const items = catalog[area];
   const cats = catalog.categorias[area];
   const state = { q: params.get('q') || '', cat: params.get('cat') || '' };
+  rememberList(area, location.hash);
 
-  root.innerHTML = `${areaHeader(area)}
-    <div class="container list-page">
-      <h1 class="area-title">${esc(a.title)}</h1>
-      <div class="search"><label class="sr-only" for="q">Buscar</label>
-        <input id="q" type="search" placeholder="${area === 'livros' ? 'Buscar por título, autor ou categoria' : 'Buscar por nome, marca ou categoria'}" value="${esc(state.q)}" autocomplete="off"></div>
+  // Sem internet e sem cópia no aparelho: não é "nada encontrado", é "não consegui abrir".
+  if (catalog.error && !items.length) {
+    root.innerHTML = `<div class="pg">${pageTop(area)}${bandHTML(area)}${stateBlock({
+      title: 'Não foi possível abrir o catálogo',
+      text: 'A internet parece fraca ou fora do ar, e este aparelho ainda não tem uma cópia do catálogo. Confira a conexão e tente de novo.',
+      retry: true, config: catalog.config, role: 'alert' })}</div>`;
+    wireRetry(root);
+    return;
+  }
+  if (!items.length) {
+    root.innerHTML = `<div class="pg">${pageTop(area)}${bandHTML(area)}${stateBlock({
+      title: `Ainda não há ${a.title.toLowerCase()} disponíveis`,
+      text: 'O catálogo está sendo atualizado. Fale com o Paulo pelo WhatsApp para saber o que tem.', config: catalog.config })}</div>`;
+    return;
+  }
+
+  root.innerHTML = `<div class="pg">
+    ${pageTop(area)}
+    ${bandHTML(area)}
+    <div class="pg-wrap">
+      <div class="pg-search"><label class="sr-only" for="q">Buscar em ${esc(a.title.toLowerCase())}</label>${ICON_SEARCH}
+        <input id="q" type="search" placeholder="${area === 'livros' ? 'Buscar título ou autor' : 'Buscar nome ou marca'}" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
-      <p class="result-count" id="count" aria-live="polite"></p>
+      <p class="pg-count" id="count" role="status" aria-live="polite"></p>
       <button type="button" class="btn btn-primary btn-block send-list" id="send-list" hidden></button>
-      <div class="grid" id="grid"></div>
-      <div class="empty" id="empty" hidden>
-        <p>Nada encontrado para essa busca.</p>
+      <div class="pg-grid" id="grid"></div>
+      <div class="pg-empty" id="empty" hidden>
+        <p><strong>Nada encontrado para essa busca.</strong></p>
+        <p>Confira a escrita ou veja tudo de ${esc(a.title.toLowerCase())}.</p>
         <button class="btn btn-secondary" id="clear" type="button">Limpar busca e filtros</button>
       </div>
-      ${catalog.error ? '<p class="notice">Não foi possível carregar o catálogo agora. Tente de novo em instantes.</p>' : ''}
-    </div>`;
+    </div>
+    ${pageFooter(catalog.config)}
+  </div>`;
 
   const $ = s => root.querySelector(s);
   const grid = $('#grid'), chips = $('#chips');
@@ -78,6 +104,7 @@ export function renderList(root, { area, params, catalog }) {
     const qs = p.toString();
     const url = `#/${area}${qs ? '?' + qs : ''}`;
     if (url !== location.hash) history[push ? 'pushState' : 'replaceState'](null, '', url);
+    rememberList(area, url);
     window.dispatchEvent(new Event('urlsync'));
   }
 
@@ -99,7 +126,7 @@ export function renderList(root, { area, params, catalog }) {
     const available = list.filter(i => i.estoque !== 0).length;
     send.hidden = !seller || !available;
     send.innerHTML = `${SHARE_ICON} Enviar ${state.cat ? esc(state.cat) : state.q ? 'resultado da busca' : 'lista completa'} (${available})`;
-    $('#count').textContent = `${list.length} ${list.length === 1 ? 'item' : 'itens'}`;
+    $('#count').textContent = `${list.length} ${list.length === 1 ? 'item' : 'itens'}${state.cat ? ` em ${state.cat}` : ''}`;
     $('#empty').hidden = list.length > 0;
   }
 

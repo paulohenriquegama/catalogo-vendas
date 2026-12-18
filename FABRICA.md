@@ -2,8 +2,8 @@
 
 ## Onde estamos
 
-- **Etapa:** 3, Tela-chave, construída em 18/12/2026: o início do catálogo (site) e a tela "Hoje" do sistema. **Parada B aprovada pelo Paulo em 18/12/2026.** `DESIGN.md` atualizado com o que está no código e conferido (29 pares, 0 pontos a ver).
-- **Próximo passo:** Etapa 4, demais telas, numa conversa nova (`/fabrica-design continuar`). Ordem sugerida: lista e detalhe do catálogo, depois fiado e ficha do cliente, depois formulários e a arte de compartilhar.
+- **Etapa:** 7, Lições, **feita em 18/12/2026**. Todas as etapas da Fábrica estão concluídas (nada commitado, exceto a Etapa 3 no commit `678599d`). O teste no celular continua pendente.
+- **Próximo passo:** o Paulo testar no celular dele (lista no fim da seção da Etapa 5) e decidir as pendências de conteúdo e de regra. Depois, quando ele pedir, commit das Etapas 4 a 7.
 - **Modo:** Criar ou redesenhar, em projeto existente.
 - **Ramo:** `claude/redesenho-catalogo-e5cfb3` (worktree). Nada enviado ao GitHub.
 - **Atualizado em:** 18/12/2026.
@@ -162,6 +162,79 @@ Medido nesta conversa (navegador isolado, sem internet externa, GitHub simulado,
 
 Prints em `.fabrica/prints/`: `folha-inicio-celular.png`, `folha-hoje-celular.png`, `folha-tablet-768.png`, `tela-inicio-1280.png`, `tela-hoje-1280.png`.
 
+## Etapa 4: demais telas (18/12/2026)
+
+Prints em `.fabrica/prints/` (prefixo `e4-`). Tudo no ramo, sem commit. Componentes novos entraram no `DESIGN.md` antes do uso (de "Topo das páginas internas" até "Ficha do cliente").
+
+**Lista e detalhe do catálogo** (`list.js`, `detail.js`, `page.js`, `pages.css`):
+- Topo da casa com troca Livros | Produtos, faixa da marca, cartão de item com foto inteira sobre "tapete" (as fotos de formatos diferentes convivem, M4), selo "Novo" some, "Oferta" e "Destaque" saem do cartão (L1, L3).
+- Barra de compra fixa no celular: "Quero este" aparece sem rolar em 360x740 (M1). Em tela larga vira cartão na coluna.
+- G5: sem internet e sem cópia, lista e item dizem "Não foi possível abrir" com "Tentar de novo", nunca "0 itens" nem "Item não encontrado". Esqueleto de carregamento nas páginas internas. Item inexistente tem texto próprio.
+- M7: o "← Livros" volta para a lista que a pessoa estava vendo (busca e categoria guardadas). O selo flutuante do vendedor virou uma faixa no alto, que não cobre nada (G4). Ela leva ao Sistema (o botão "Sistema" saiu do início do catálogo e foi para a faixa).
+- Ferramentas do vendedor numa caixa recolhível, com "Postar no Status" como ação principal (M5). Item sem descrição mostra um convite ao vendedor (M3), nada para o cliente.
+
+**Fiado e ficha do cliente** (`views.js`, `export.js`, `system.css`):
+- G2: a ficha separa "Já venceu" (vermelho) de "A vencer" (com a data), e a mensagem de cobrança cita só o vencido, com o que ainda está no prazo à parte. Conferido com o cliente de teste: R$ 70,00 vencidos e R$ 90,00 a vencer.
+- M5: ações em ordem de uso (pagar, vender, cobrar, editar); "Cancelar" virou texto vermelho pequeno; Exportar e Configurações foram para "Mais opções" no fim do painel.
+- L5: telefone formatado. L7: criação do PIN pede repetição e explica a chave do GitHub.
+
+**Janelas e formulários** (`editor.js`, `backguard.js`, `forms.js`, `components.css`):
+- G3: com algo digitado, ✕, Esc e o Voltar do celular perguntam "Descartar o que você digitou?". Sem digitar, fecha direto. O Voltar fecha só a janela e não sai da tela de trás (testado nova venda e pagamento; valor digitado volta intacto depois de "Continuar editando"). Vale também para a janela da arte.
+- M6: título e rodapé colados, com total e "Salvar venda" sempre à vista; data foi para depois dos itens. Campos com rótulo acima, 48 px, erro no rodapé.
+
+**Arte de compartilhar** (`art.js`): preço com nome ("R$ 120,00 no Pix" e "ou R$ 135,00 no cartão"), sem "de/por" riscado. Conferido em Status e Grupo com o P002. A foto cede cerca de 100 px nos itens com dois preços, para o texto caber.
+
+Medido nesta conversa (navegador isolado, sem internet externa, GitHub simulado, clientes inventados): sem rolagem lateral em 360, 768 e 1280 px; nenhum erro no console; roteiro curto (salvar venda, salvar sem internet e ficar na fila) passou; sem estouro lateral nas janelas; `conferir-design` com 60 pares e 0 pontos a ver. O detector da Impeccable só avisou de sombras, 2 cores de véu e tamanhos de letra (corrigidos os de 14 e 22 px).
+
+**Não testado:** celular de verdade, teclado aberto sobre os formulários, botão Voltar físico do Android e gesto do iPhone (testado só por `history.back()`), leitor de tela, folha de compartilhamento real, data em formato brasileiro (o robô usa o formato americano), o Hoje/Divulgar do sistema com a faixa nova (só conferi que a faixa some lá).
+
+## Etapa 5: revisar e provar (18/12/2026)
+
+Prints em `.fabrica/prints/` (prefixo `e5-`: `e5-<tela>-<largura>.png` das 10 telas em 360, 768 e 1280 px; `e5-c-*` dos cliques; `e5-x-*` dos dados extremos). Tudo no ramo, sem commit. Navegador isolado e sem internet, GitHub simulado, clientes inventados; nenhum dado real do fiado foi lido.
+
+**Como foi feita:** detector da Impeccable, `conferir-design`, auditoria automática de todas as telas (alvo de toque, nome acessível, imagem sem texto alternativo, id repetido, título principal, estouro lateral), foco do teclado (Tab, 6 telas), clique em tudo (menus, busca, filtros, voltar, fechar, formulários, nova venda, pagamento, cancelar, cobrança, configurações, PIN, arte, foto ampliada, sem internet), dados extremos (nome sem espaços, 1.234.567,89, `<script>`, emoji, sem foto, 12 categorias) e textos. Segunda opinião do Gemini (`gemini-4-neon-high`, só leitura, `diff` do que estava sem commit): 15 apontamentos na rodada 1, cada um conferido no código ou no navegador antes de entrar aqui. Esta revisão foi feita numa conversa só, sem agentes extras.
+
+**Corrigido na rodada 1 (provado no navegador depois):**
+- Foco do teclado invisível no seletor Livros | Produtos e na foto do item (anel da cor do fundo, razão 1:1 e 1,2:1), e na foto ampliada. Anel branco em fundo escuro.
+- Barra de compra do celular cobria o botão "Falar com o Paulo" no fim da página do item (o espaço estava no lugar errado). Agora há folga no fim da página.
+- Filtros (chips) com 40 px de altura de toque, agora 44 px (também no `DESIGN.md`).
+- Janela de formulário perdia o que foi digitado quando o navegador a fechava por conta própria (Esc ou Voltar duas vezes seguidas): agora reabre e pergunta. O foco volta ao campo depois de "Continuar editando". A chave digitada na primeira tela não gera mais o falso "Descartar?". Mesma limpeza na janela da arte.
+- Foto ampliada: o Voltar do celular saía da página do item. Agora fecha só a foto, como as outras janelas.
+- Erro de programa ao tocar em "Produtos" no esqueleto de carregamento, antes de o catálogo chegar. Agora mostra o esqueleto da tela pedida.
+- Nome de produto sem espaços (código de modelo) alargava a página do item além da tela. Quebra de linha onde precisa.
+- "Esqueci o PIN": a mensagem de erro aparecia dentro do formulário de entrada, acima. Agora aparece junto do próprio formulário.
+- Cobrança e ficha do cliente: com várias datas a vencer, o texto dizia "que vence em <data mais próxima>" para o total. Agora diz "o primeiro vence em" (nenhum valor mudou).
+- Aviso "alteração aguardando envio" perdeu o destaque no polimento (a classe existia sem estilo). Voltou a destacar em vermelho.
+- Aviso rápido (toast) ficava por cima da barra de abas e do botão Vender no sistema.
+- `DESIGN.md` dizia que tocar fora da janela também pergunta; na verdade não faz nada (mais seguro). Texto corrigido.
+
+**Descartado depois de conferir:** nada do Gemini foi descartado por inteiro. Ajustes de gravidade: o do cache do service worker ficou em "plausível, baixa" (o site já busca na rede primeiro); o do `hashchange` com janela aberta ficou em "raro".
+
+**O que o Gemini não viu e foi achado nos testes:** o aviso rápido por cima da barra de abas do sistema, o estouro da página do item com nome sem espaços, e o erro de programa de verdade no esqueleto (o Gemini viu a causa, a prova veio do navegador).
+
+**Rodada 2 (Gemini de novo, `diff`, só as correções):** 9 apontamentos, nenhum alto. Corrigidos 8, todos pequenos: janela que fecha sozinha sem mudar o endereço (bloqueio por inatividade de 15 minutos) deixava uma entrada sobrando no histórico, na janela, na foto ampliada e na arte; foto ampliada podia abrir duas vezes; esqueleto deixava a rolagem antiga e, em endereço desconhecido, a tela em branco; sair da gestão enquanto ela carregava podia desenhá-la por cima do catálogo; a chave digitada na tela de chave ainda gerava o falso "Descartar?" se fechasse durante o carregamento; erro de programa se a pessoa saísse da tela do PIN enquanto ele conferia a chave; foco voltava ao ✕ quando a janela era reaberta; o aviso rápido da página do item não somava a área segura do iPhone. O que sobrou virou pendência (abaixo). O alerta "a pasta mudou" que o script mostrou na rodada 2 foi por edições minhas durante a execução (`share.js` e este arquivo); o Gemini não tocou em nenhum arquivo (`ARQUIVOS_TOCADOS_PELO_GEMINI: 0`).
+
+**Gemini:** modelo `gemini-4-neon-high` (esforço high) nas duas rodadas, modos `diff` (alvo `uncommitted`), sem `--web`. Cota semanal restante: 23% antes, 21% depois da rodada 1, 20% depois da rodada 2 (renova em 20/12/2026 às 01:57 UTC). Limite de 5 horas: 88%, 83% e 79%. Tokens: rodada 1, 167 mil de entrada e 45 mil de saída; rodada 2, 151 mil e 43 mil.
+
+**Lista do que não podia se perder (conferida):** caminho item, "Quero este" e WhatsApp com mensagem pronta e preço com nome (ok); cada marca com cor e letra próprias (ok); artes de Status e Grupo legíveis com preço em destaque (ok, vistas no navegador); busca sem acento ("coracao" acha 3 livros) e filtros guardados no endereço (ok, inclusive ao voltar do item); fiado com contas em centavos, histórico que não apaga (cancelar mantém o registro), fila sem internet e vencidos no topo (ok); textos de erro em português claro (ok); nenhuma tela estoura em 360, 768 e 1280 px (ok); detector da Impeccable sem achado novo.
+
+## Etapa 6: plano para o futuro (18/12/2026)
+
+Escrito `PLANO-DESIGN-FUTURO.md`: 8 padrões de tela, componentes disponíveis (apontando para as seções do `DESIGN.md`, sem repetir valores), navegação (a barra do sistema aguenta 5 abas; função nova nasce como cartão em Hoje), funções previstas, componentes novos que elas vão pedir (nenhum está no `DESIGN.md` ainda) e lista de conferência de 16 itens. Perguntas ao Paulo respondidas em 18/12/2026 (ver Decisões). Nada foi inventado: o roteiro de funções é o que ele marcou.
+
+Pesquisa curta de viabilidade do disparo (preliminar): sem servidor o site não dispara sozinho; a API de grupos do WhatsApp Business existe só para contas comerciais oficiais e não achei nada oficial sobre Status; a ajuda do WhatsApp diz que automação e aplicativos não oficiais violam os Termos e podem banir o número. O desenho prevê três degraus (fila do dia, aviso no horário, automático), e o selo "em estudo" só muda quando o degrau existir.
+
+**Não testado:** nada do plano foi construído nem visto em tela. A pesquisa do disparo foi só de busca na web, sem teste. Nenhum código do `site/` foi alterado nesta etapa.
+
+## Etapa 7: lições (18/12/2026)
+
+Material fraco: nas Etapas 3 a 5 o Paulo aprovou sem pedir correção de visual; as únicas falas dele sobre gosto são três decisões de 18/12. Foram propostas 3 regras, cada uma com a origem, e o Paulo disse "sim" às três. Gravadas em `~/.claude/skills/fabrica-design/gosto-do-paulo.md`:
+- Visual: não gosta de visual simplista ou simplório; quer equilibrado, com movimento e vida e algo interessante logo ao abrir (origem: "simplista, simplório", ao começar o redesenho).
+- Visual: num redesenho, logos e cores de marcas que já existem ficam, se o conjunto ficar harmônico; fontes podem mudar (origem: resposta sobre a identidade das duas marcas; pode ser específica deste projeto).
+- Forma de trabalhar: na revisão final aceita segunda opinião de outra IA, só leitura, com cada apontamento conferido (origem: autorização do Gemini na Etapa 5; só uma ocorrência, a mais fraca).
+
+**Deixado de fora de propósito:** a escolha da Direção 2 (foi a recomendação da fábrica, não prova de gosto); Cormorant Garamond e Inter (proposta da fábrica, aprovada junto com a tela); preço com nome "no Pix" e "no cartão", destaques do dia e disparo sem arriscar o número (regras deste projeto, ficam no `DESIGN.md` e no plano). Nenhum código do `site/` foi alterado.
+
 ## Decisões
 
 | Data | Decisão | Quem |
@@ -179,7 +252,17 @@ Prints em `.fabrica/prints/`: `folha-inicio-celular.png`, `folha-hoje-celular.pn
 | 18/12/2026 | Telas-chave: início do catálogo e tela Hoje do sistema | Fábrica (proposta aceita com o "continuar") |
 | 18/12/2026 | Destaques do dia: os itens marcados como destaque; com menos de 4, completa com os próximos da ordem | Paulo, na Parada B |
 | 18/12/2026 | Tela-chave aprovada (início do catálogo e tela Hoje), com Cormorant Garamond e Inter como únicas letras | Paulo, na Parada B |
+| 18/12/2026 | Etapa 4: faixa do vendedor no alto (não mais selo flutuante) e botão "Sistema" movido do início para ela; selo "Novo" só aparece em seminovo e usado | Fábrica; aprovado junto com a Etapa 4 |
+| 18/12/2026 | Etapa 4 aprovada (lista, detalhe, fiado, cliente, formulários, arte de compartilhar, estados de erro) | Paulo |
+| 18/12/2026 | Etapa 5 com segunda opinião do Gemini, modelo `gemini-4-neon-high`, só leitura | Paulo |
+| 18/12/2026 | Etapa 5: `CACHE_VERSION` do `sw.js` ficou em v9 (o site busca na rede primeiro; sem arquivo novo na lista de pré-cache) | Fábrica |
+| 18/12/2026 | Tocar fora de uma janela de formulário não fecha nada (mais seguro); `DESIGN.md` corrigido | Fábrica |
 | 18/12/2026 | Entra no plano: disparo diário programado de produtos no Status e em grupos do WhatsApp (viabilidade a pesquisar) | Paulo |
+| 18/12/2026 | Funções previstas: controle de estoque, reservas e pedidos, resumo de vendas, além do disparo diário. Disparo: o Paulo quer automático de verdade (a pesquisar, sem arriscar o número) | Paulo |
+| 18/12/2026 | Se o cliente vai usar alguma função nova: ainda não sabe. O plano trata tudo como sistema do Paulo e marca onde o cliente entraria | Paulo |
+| 18/12/2026 | Plataforma de cursos do Cristão Integral (teologia, educação cristã clássica, aconselhamento bíblico): projeto futuro, à parte deste catálogo. Rodar a Fábrica do zero quando começar | Paulo e fábrica |
+| 18/12/2026 | Barra de abas do sistema com 5 posições no máximo; função nova entra como cartão em Hoje | Fábrica (a confirmar com o Paulo) |
+| 18/12/2026 | Etapa 7: aprovou gravar as 3 regras de gosto propostas em `gosto-do-paulo.md` (2 em Visual, 1 em Forma de trabalhar) | Paulo |
 
 ## Perguntas ao Paulo
 
@@ -196,10 +279,25 @@ Respondidas em 18/12/2026 (ver Decisões). Pergunta aberta: qual direção segui
 - [x] `DESIGN.md` atualizado com o aprovado (palco, telas largas, véus do palco, preço com nome, cartões do disparo e do fiado).
 - [ ] Guardar a etapa 3 num commit, quando o Paulo pedir. Nada foi enviado ao GitHub.
 - [ ] Conteúdo do Paulo: só 2 itens estão marcados como destaque (L001 e P001); o ideal é marcar de 4 a 6. A condição de pagamento na planilha diz "Pix ou dinheiro" e não fala do cartão.
-- [ ] Etapa 4: lista, detalhe, telas do fiado e do cliente, formulários (G3, digitado que se perde), arte de compartilhar (ainda mostra "de/por" no preço), estados de erro da lista e do detalhe (G5).
-- [ ] Pesquisar a viabilidade do disparo programado: o site é estático e não roda nada sozinho; o WhatsApp limita automação de Status e de grupos. Nada foi pesquisado ainda.
+- [x] Etapa 4: lista, detalhe, fiado, cliente, formulários (G3), arte de compartilhar e estados de erro (G5), construídos em 18/12/2026. Aprovada pelo Paulo em 18/12/2026. Falta testar no celular.
+- [ ] Preço na foto: P008 a P012 e L014/L015 têm preço dentro da imagem (M4). O cartão e a página mostram o preço certo, mas a foto continua com o antigo.
+- [ ] Escolher se "Voltar ao início" e o rodapé de contato nas páginas internas ficam assim.
+- [ ] Disparo programado: pesquisa curta feita em 18/12/2026 (preliminar, ver Etapa 6). Falta a pesquisa de verdade e a decisão do Paulo sobre rodar algo fora do site estático e o risco ao número.
 - [ ] Trocar "Envio rápido para todo o Brasil" nas fotos P008 a P012 (conteúdo, não tela).
 - [ ] Decidir se o endereço residencial completo e o CEP continuam públicos no site (`site/data/config.csv`). Já constava como decisão pendente no `STATUS.md`.
 - [ ] Paulo testar no celular dele, com dados fictícios: nova venda com o teclado aberto, botão Voltar e compartilhamento.
 - [ ] Conseguir o logo da Tech The em vetor, se a identidade ficar.
 - [ ] Não testado: celular de verdade (iPhone e Android), toque real (segurar e arrastar o destaque foram feitos só por código), leitor de tela, navegador interno do WhatsApp, folha de compartilhamento real, teclado do celular aberto sobre a nova venda. Os prints do sistema foram tirados com o robô isolado do diagnóstico, porque o `navegador` da fábrica não consegue ligar o GitHub simulado antes de a página abrir.
+- [x] Etapa 5: revisar e provar, duas rodadas, em 18/12/2026 (relatório acima).
+- [ ] Etapa 5, pendência (Gemini, plausível, baixa): o pré-cache do `sw.js` só guarda `index.html` e ícones. Quem abre o site com internet e fica sem ela antes de abrir outra tela pode ver o site em branco até voltar a rede. Já era assim antes. Solução: listar CSS, JS e fontes no pré-cache (cuidado: um 404 numa linha derruba a instalação).
+- [ ] Etapa 5, pendência: janela "Configurações do fiado" tem dois formulários (configurações e trocar PIN) e salvar um fecha a janela e descarta o que foi digitado no outro, sem aviso. O botão Salvar fica fixo no meio da janela.
+- [ ] Etapa 5, pendência (rara): fechar uma janela e abrir outra no mesmo instante, antes de o navegador processar o Voltar da primeira, pode fechar a nova sozinha. Pelo toque não deve acontecer.
+- [ ] Etapa 5, pendência (testar em iPhone e Firefox): onde o Voltar passa por `popstate`, a entrada recolocada no histórico não vem de um toque e o navegador pode pulá-la num segundo Voltar seguido. No Chrome (CloseWatcher) o caso está coberto.
+- [ ] Etapa 5, limpeza (sem efeito para quem usa): CSS e código sem uso (`.fiado-busca`, `.fld`, `.fiado-itens`, `.vt-system`, `areaHeader` em `layout.js`, `ratio-stage-*`). Não há testes automatizados; `quandoVence`, `textoCobranca`, `formatarTelefone` e `backGuard` seriam os primeiros candidatos (`node --test`, sem dependências).
+- [ ] Etapa 5, leves: link "Ver no mapa" tem 20 px de altura (está no meio de uma frase); foto ampliada não prende o Tab dentro dela; o título do destaque tem link de 42 px (o botão "Detalhes" faz o mesmo); números do Cormorant em estilo antigo ("Item 10" parece "ıo") em títulos de livros, é gosto do Paulo; anel de foco branco dos botões do destaque sobre foto branca não foi medido.
+- [ ] Etapa 5, conteúdo e decisões do Paulo: o fiado sugere o preço do Pix (preço menor) ao vender fiado; a prévia do link no WhatsApp é a mesma para todos os itens (o site usa endereço com `#`, e só a tag do início existe), então quem recebe o link do item vê o cartão genérico; o rodapé diz "Pix ou dinheiro" e "Entrega somente em mãos" (planilha), enquanto algumas fotos falam de cartão e envio.
+- [ ] Etapa 5, aceitos do detector da Impeccable (não são erro): fundo creme da casa, Inter, véus e sombras pretas translúcidas, raio de 6 px e ✕ de 1,2 rem da foto ampliada, e a faixa vermelha à esquerda da linha de cliente vencido (junto da palavra "vencido").
+- [ ] Etapa 5, não testado: celular de verdade (iPhone e Android), toque real, botão Voltar físico, teclado aberto sobre os formulários, leitor de tela, navegador interno do WhatsApp, folha de compartilhamento real, data em formato brasileiro, e o robô usou o Chrome sem cookies com GitHub simulado (o `navegador` da fábrica não injeta o simulado antes da página abrir).
+- [x] Etapa 6: plano de design para o futuro escrito em 18/12/2026.
+- [ ] Etapa 6, a confirmar com o Paulo: a regra de 5 abas e a ideia de estoque dentro de Catálogo e resumo dentro de Hoje; se venda à vista passa a ser registrada (necessário para o resumo de vendas); se reserva tira do estoque disponível e quanto tempo dura; qual número é "acabando".
+- [x] Etapa 7: Lições feita em 18/12/2026; 3 regras gravadas em `gosto-do-paulo.md` com o "sim" do Paulo.

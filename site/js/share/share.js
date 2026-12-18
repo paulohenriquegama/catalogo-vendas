@@ -4,6 +4,7 @@
 import { esc } from '../util.js';
 import { renderArt } from './art.js';
 import { buildCaption, buildReferral, fileName } from './caption.js';
+import { backGuard } from '../backguard.js';
 
 const FORMATS = { status: 'Status', group: 'Grupo' };
 const COPIED = 'Legenda copiada. Se não aparecer, é só colar.';
@@ -97,12 +98,16 @@ export function shareItem(item, area, format = 'status', config = {}) {
     }
   }
 
+  const guard = backGuard(() => close()); // o Voltar do celular fecha só a janela
+  const start = location.hash;
+  const onHash = () => { if (location.hash !== start) guard.abandon(); close(); };
   function close() {
-    window.removeEventListener('hashchange', close);
+    window.removeEventListener('hashchange', onHash);
     state.token++;
     if (state.url) URL.revokeObjectURL(state.url);
     dlg.close();
     dlg.remove();
+    guard.release();
   }
 
   // Sem folha de compartilhamento com arquivo (computador): copia a imagem para colar no WhatsApp.
@@ -143,7 +148,8 @@ export function shareItem(item, area, format = 'status', config = {}) {
     }
   });
   dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
-  window.addEventListener('hashchange', close); // "voltar" do celular fecha o modal
+  dlg.addEventListener('close', () => { if (dlg.isConnected) close(); }); // fechada pelo navegador (Esc duplo): limpa a janela e o histórico
+  window.addEventListener('hashchange', onHash);
 
   dlg.showModal();
   generate(FORMATS[format] ? format : 'status');

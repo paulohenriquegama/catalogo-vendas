@@ -10,8 +10,10 @@ import { AREAS } from './layout.js';
 import { checkSellerParam, renderSellerBadge, isSeller } from './seller.js';
 import { isAdmin } from './fiado/access.js';
 import { renderSystemNav, removeSystemNav } from './system/nav.js';
+import { renderPageLoading } from './views/page.js';
 
 let catalog = null;
+let adminSeq = 0;
 const BASE_TITLE = document.title;
 const scrolls = new Map(); // posição de rolagem por hash
 let lastKey = null;
@@ -29,12 +31,20 @@ function route() {
   if (lastKey !== null) scrolls.set(lastKey, window.scrollY);
   const { area, id, params } = parseHash();
   isAdmin(); // sem o selo do vendedor, tranca a gestão
+  document.body.classList.remove('has-buy'); // a barra de compra só existe na página do item
   document.body.dataset.area = area === 'admin' ? 'admin' : '';
   if (area === 'admin') { routeAdmin(root); return; }
   removeSystemNav();
+  adminSeq++; // sair da gestão enquanto ela ainda carrega: a tela da gestão não pode aparecer depois por cima
+  // O catálogo ainda não chegou (primeira visita, rede lenta): mostra o esqueleto da tela pedida. Quando chegar, route() roda de novo.
+  if (!catalog) {
+    if (AREAS[area]) renderPageLoading(root, area); else renderHomeLoading(root);
+    lastKey = null; window.scrollTo(0, 0);
+    return;
+  }
   const view = isSeller() ? catalog : onlyInStock(catalog);
   if (AREAS[area]) {
-    document.body.dataset.brand = AREAS[area].brand;
+    document.body.dataset.brand = 'home'; // a casa é neutra; a cor da marca vem com o item (data-brand nos blocos)
     // Título da aba e do histórico. Rotas de gestão (fiado) devem usar título genérico, nunca nome de cliente.
     const found = id && view[area].find(i => i.id === id);
     document.title = `${found ? found.nome : AREAS[area].title} · ${BASE_TITLE}`;
@@ -49,7 +59,6 @@ function route() {
   window.scrollTo(0, scrolls.get(location.hash) || 0);
 }
 
-let adminSeq = 0;
 function routeAdmin(root) {
   if (!isSeller()) { location.replace('#/'); return; } // sem modo vendedor, volta para a home
   // Título genérico: nunca nome de cliente na aba nem no histórico.
@@ -79,7 +88,11 @@ window.addEventListener('hashchange', route);
 window.addEventListener('scroll', () => { if (lastKey !== null) scrolls.set(lastKey, window.scrollY); }, { passive: true });
 
 // Sem cópia no aparelho, o início mostra o esqueleto enquanto o catálogo chega (antes ficava em branco).
-if (!parseHash().area) renderHomeLoading(document.getElementById('app'));
+{
+  const { area } = parseHash();
+  if (!area) renderHomeLoading(document.getElementById('app'));
+  else if (AREAS[area]) renderPageLoading(document.getElementById('app'), area);
+}
 loadCatalog({ onUpdate: c => { catalog = c; route(); } }).then(c => { catalog = c; route(); });
 
 // Service worker: cache do site para abrir rápido (ver sw.js).

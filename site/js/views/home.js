@@ -1,6 +1,5 @@
 // Início do catálogo: "Hoje no catálogo" (DESIGN.md). Destaques do dia em formato de Status, estantes por marca,
 // busca nos dois catálogos e contato. Estados: carregando (renderHomeLoading), erro, vazio e busca sem resultado.
-import { WHATSAPP_GREETING } from '../config.js';
 import { esc, norm, brl, priceHTML, WA_ICON } from '../util.js';
 import { isSeller, askSellerCode } from '../seller.js';
 import { shareText } from '../share/share.js';
@@ -8,12 +7,10 @@ import { buildStoreMessage } from '../share/caption.js';
 import { buildWhatsAppOrderUrl } from '../whatsapp.js';
 import { AREAS } from '../layout.js';
 import { mountStories, ICON_PAUSE } from './stories.js';
+import { ICON_SEARCH, waGeneral } from './page.js';
 
-const ICON_SEARCH = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>';
 const SHELF_MAX = 12;
 const TODAY_MIN = 4, TODAY_MAX = 6;
-
-const waGeneral = config => config.whatsapp ? `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(WHATSAPP_GREETING)}` : '';
 
 /** Alterna produto e livro para as duas marcas aparecerem nos destaques. */
 function interleave(a, b) {
@@ -83,16 +80,18 @@ function tileHTML(item) {
     <span class="vt-tile-price">${brl(item.preco_promo || item.preco)}${item.preco_promo ? ' <small>no Pix</small>' : ''}</span></a></li>`;
 }
 
-function shelfHTML(area, items) {
+/** Estante da marca. `title`, `link` e `max` permitem usá-la também como "Veja também" na página do item. */
+export function shelfHTML(area, items, { title = AREAS[area].title, link = '', max = SHELF_MAX } = {}) {
   if (!items.length) return '';
   const a = AREAS[area];
+  const all = link || `Ver ${items.length === 1 ? 'o item' : `os ${items.length}`}`;
   return `<section class="vt-shelf" data-brand="${a.brand}" aria-labelledby="shelf-${area}">
     <header class="vt-shelf-head">
       <img class="vt-shelf-logo" src="${a.logo}" alt="${esc(a.alt)}">
-      <h2 id="shelf-${area}">${esc(a.title)}</h2>
-      <a class="vt-shelf-all" href="#/${area}">Ver ${items.length === 1 ? 'o item' : `os ${items.length}`}</a>
+      <h2 id="shelf-${area}">${esc(title)}</h2>
+      <a class="vt-shelf-all" href="#/${area}">${esc(all)}</a>
     </header>
-    <ul class="vt-row">${items.slice(0, SHELF_MAX).map(tileHTML).join('')}${items.length > SHELF_MAX ? `<li><a class="vt-tile vt-tile-more" href="#/${area}">Ver todos os ${items.length}</a></li>` : ''}</ul>
+    <ul class="vt-row">${items.slice(0, max).map(tileHTML).join('')}${items.length > max ? `<li><a class="vt-tile vt-tile-more" href="#/${area}">Ver todos os ${items.length}</a></li>` : ''}</ul>
   </section>`;
 }
 
@@ -104,7 +103,6 @@ function topHTML() {
       ${ICON_SEARCH}<input id="vt-q" type="search" placeholder="Buscar livros e produtos" autocomplete="off" enterkeyhint="search">
     </form>
     <button type="button" class="vt-search-btn" aria-label="Buscar livros e produtos" aria-expanded="false" data-search-btn>${ICON_SEARCH}</button>
-    ${isSeller() ? '<a class="vt-system" href="#/admin">Sistema</a>' : ''}
   </header>`;
 }
 

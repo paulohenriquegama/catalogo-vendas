@@ -40,18 +40,18 @@ export function askSellerCode() {
   rerender();
 }
 
-/** Selo que alterna entre modo vendedor e modo cliente. Cliente comum não vê nada. */
+/** Faixa do vendedor no alto da página (DESIGN.md › Faixa do vendedor). Cliente comum não vê nada. Não é fixa: nunca cobre preço nem botão. */
 export function renderSellerBadge() {
-  let b = document.getElementById('seller-badge');
+  let b = document.getElementById('seller-strip');
   if (readState() === null) { b?.remove(); return; }
   if (!b) {
-    b = document.createElement('button');
-    b.id = 'seller-badge';
-    b.type = 'button';
-    b.className = 'seller-badge';
-    b.addEventListener('click', () => { setSeller(!isSeller()); rerender(); });
-    document.body.appendChild(b);
+    b = document.createElement('div');
+    b.id = 'seller-strip';
+    b.className = 'sl-strip';
+    b.addEventListener('click', e => { if (e.target.closest('[data-toggle]')) { setSeller(!isSeller()); rerender(); } });
+    document.body.prepend(b);
   }
-  b.textContent = isSeller() ? 'Modo vendedor ✕' : 'Voltar ao modo vendedor';
-  b.title = isSeller() ? 'Toque para ver como o cliente' : 'Toque para postar no Status e enviar para grupos';
+  b.innerHTML = isSeller()
+    ? '<span class="sl-label">Modo vendedor</span><span class="sl-acts"><a href="#/admin">Sistema</a><button type="button" data-toggle>Ver como cliente</button></span>'
+    : '<span class="sl-label">Você está vendo como cliente</span><span class="sl-acts"><button type="button" data-toggle>Voltar ao modo vendedor</button></span>';
 }

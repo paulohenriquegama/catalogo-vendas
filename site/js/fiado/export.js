@@ -44,20 +44,43 @@ export function csvPagamentos(db) {
   ].join(';'))]);
 }
 
+/** Quando vence o que está no prazo: "vence em D" se todos vencem no mesmo dia; "o primeiro vence em D" se há várias datas (ou alguma sem data). */
+export function quandoVence(datas) {
+  const primeira = datas.filter(Boolean).sort()[0];
+  if (!primeira) return '';
+  return new Set(datas).size === 1 ? `vence em ${dmy(primeira)}` : `o primeiro vence em ${dmy(primeira)}`;
+}
+const ligar = q => !q ? '' : q.startsWith('vence') ? `, que ${q}` : `, sendo que ${q}`;
+
 const primeiroNome = nome => String(nome).trim().split(/\s+/)[0];
 
-/** Texto de cobrança do §5.11.7. Devolve '' se o cliente não deve nada. */
+/**
+ * Texto de cobrança do §5.11.7. Devolve '' se o cliente não deve nada.
+ * Cobra só o que já venceu; o que ainda está no prazo aparece à parte, sem pressão (DESIGN.md › Ficha do cliente).
+ */
 export function textoCobranca(db, clienteId, hoje = L.hojeISO()) {
   const c = db.clientes.find(x => x.id === clienteId);
   const saldo = c ? L.saldoCliente(db, clienteId) : 0;
   if (!c || saldo <= 0) return '';
-  const itens = L.situacaoVendas(db, clienteId, hoje).filter(s => s.falta > 0)
-    .flatMap(s => s.venda.itens.map(i => `• ${i.qtd > 1 ? i.qtd + 'x ' : ''}${i.nome} (${dmy(s.venda.data)})`));
+  const abertas = L.situacaoVendas(db, clienteId, hoje).filter(s => s.falta > 0);
+  const vencidas = abertas.filter(s => s.vencida), noPrazo = abertas.filter(s => !s.vencida);
+  const vencido = vencidas.reduce((t, s) => t + s.falta, 0), aVencer = saldo - vencido;
+  const linhas = lista => lista.flatMap(s => s.venda.itens.map(i => `• ${i.qtd > 1 ? i.qtd + 'x ' : ''}${i.nome} (${dmy(s.venda.data)})`));
+  const quando = ligar(quandoVence(noPrazo.map(s => s.venda.vencimento || '')));
   const pix = db.config.chave_pix;
+  const corpo = vencidas.length
+    ? [
+      `Passando para lembrar do valor que já venceu: ${fmtMoney(vencido)}`,
+      ...linhas(vencidas),
+      ...(aVencer > 0 ? [`E tem ${fmtMoney(aVencer)} ainda no prazo${quando}. Esse não precisa pagar agora.`] : []),
+    ]
+    : [
+      `Passando para avisar do valor em aberto de ${fmtMoney(saldo)}${quando || ', sem data para vencer'}:`,
+      ...linhas(noPrazo),
+    ];
   return [
     `Olá, ${primeiroNome(c.nome)}! Tudo bem?`,
-    `Passando para lembrar do valor em aberto de ${fmtMoney(saldo)}:`,
-    ...itens,
+    ...corpo,
     ...(pix ? [`Pode pagar pelo Pix: ${pix}`] : []),
     'Qualquer dúvida, é só me chamar. Obrigado!',
   ].join('\n');

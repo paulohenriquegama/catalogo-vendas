@@ -13,5 +13,7 @@ export function priceHTML(item) {
 export const priceText = item => item.preco_promo ? `${brl(item.preco_promo)} no Pix ou ${brl(item.preco)} no cartão` : brl(item.preco);
 export const ESTADOS = { novo: 'Novo', seminovo: 'Seminovo', usado: 'Usado' };
 export const estadoLabel = e => ESTADOS[norm(e)] || e;
+/** Só mostra o estado quando ele informa algo: todo item "novo" não precisa de selo. */
+export const estadoNota = e => norm(e) === 'novo' ? '' : estadoLabel(e);
 export const ART_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v10.6l3.5-3.5 3 3 4.5-4.5 3 3V5H5zm4 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>';
 export const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2L8.9 13.7a3 3 0 0 0 0-1.4l6.7-3.5A3 3 0 1 0 15 7c0 .2 0 .5.1.7L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.5-.1.7a3 3 0 1 0 3-3z"/></svg>';

@@ -117,7 +117,8 @@ function draw(ctx, { item, area, format, t, photo, logo }) {
 
   // Foto em modo contain, com sombra
   const boxTop = L.band + L.top;
-  const boxW = W - 200, boxH = L.photoH;
+  // Com dois preços (Pix e cartão) o bloco do preço ganha uma linha: a foto cede esse espaço.
+  const boxW = W - 200, boxH = L.photoH - (item.preco_promo ? Math.round(L.old * 2) : 0);
   const ratio = photo ? photo.naturalWidth / photo.naturalHeight : (area === 'livros' ? 2 / 3 : 1);
   let pw = boxW, ph = boxW / ratio;
   if (ph > boxH) { ph = boxH; pw = boxH * ratio; }
@@ -150,7 +151,8 @@ function draw(ctx, { item, area, format, t, photo, logo }) {
   const blockH = titleLines.length * titleLH
     + (sub ? gap + L.sub : 0)
     + (estado ? gap * 1.6 + L.badge * 2 : 0)
-    + gap * 1.6 + L.price;
+    + gap * 1.6 + L.price
+    + (item.preco_promo ? gap * 0.9 + L.old : 0);
   const areaTop = boxTop + boxH + 24, areaBottom = H - L.footer - 24;
   let y = areaTop + Math.max(0, (areaBottom - areaTop - blockH) / 2);
 
@@ -180,27 +182,27 @@ function draw(ctx, { item, area, format, t, photo, logo }) {
     y += bh;
   }
 
-  // Preço grande; com promoção, o antigo riscado ao lado
+  // Preço grande com nome: o menor é o do Pix ("no Pix"), o maior é o do cartão (DESIGN.md › Preço com nome)
   y += gap * 1.6 + L.price;
   const now = brl(item.preco_promo || item.preco);
   ctx.font = `700 ${L.price}px ${t.body}`;
   const nowW = ctx.measureText(now).width;
   if (item.preco_promo) {
-    const old = brl(item.preco);
-    ctx.font = `400 ${L.old}px ${t.body}`;
-    const oldW = ctx.measureText(old).width;
-    const space = 36, total = nowW + space + oldW;
-    const x0 = (W - total) / 2;
+    const tag = 'no Pix', tagSize = Math.round(L.old * 0.9), space = 24;
+    ctx.font = `600 ${tagSize}px ${t.body}`;
+    const tagW = ctx.measureText(tag).width;
+    const x0 = (W - (nowW + space + tagW)) / 2, by = y - L.price * 0.18;
     ctx.textAlign = 'left';
     ctx.fillStyle = t.primary;
     ctx.font = `700 ${L.price}px ${t.body}`;
-    ctx.fillText(now, x0, y - L.price * 0.18);
+    ctx.fillText(now, x0, by);
+    ctx.fillStyle = t.text;
+    ctx.font = `600 ${tagSize}px ${t.body}`;
+    ctx.fillText(tag, x0 + nowW + space, by);
+    ctx.textAlign = 'center';
     ctx.fillStyle = t.muted;
     ctx.font = `400 ${L.old}px ${t.body}`;
-    const ox = x0 + nowW + space, oy = y - L.price * 0.18;
-    ctx.fillText(old, ox, oy);
-    ctx.fillRect(ox - 4, oy - L.old * 0.32, oldW + 8, 4);
-    ctx.textAlign = 'center';
+    ctx.fillText(`ou ${brl(item.preco)} no cartão`, W / 2, by + gap * 0.9 + L.old);
   } else {
     ctx.fillStyle = t.primary;
     ctx.fillText(now, W / 2, y - L.price * 0.18);

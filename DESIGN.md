@@ -68,6 +68,25 @@ typography:
     fontWeight: 400
     lineHeight: 1.45
     letterSpacing: "0.01em"
+  card-title:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "-0.005em"
+  product-heading:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
+  price-compact:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+    fontFeature: "\"tnum\" 1"
   label:
     fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "0.6875rem"
@@ -123,14 +142,14 @@ components:
     typography: "{typography.small}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
-    height: "40px"
+    height: "44px"
   chip-filter-active:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.on-dark}"
     typography: "{typography.small}"
     rounded: "{rounded.pill}"
     padding: "0 14px"
-    height: "40px"
+    height: "44px"
   story-card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -231,6 +250,155 @@ components:
     textColor: "{colors.on-dark}"
     rounded: "{rounded.pill}"
     size: "56px"
+  page-top:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.headline}"
+    padding: "12px 16px 6px"
+  switch-area:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    rounded: "{rounded.pill}"
+    height: "44px"
+  switch-area-active:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.on-dark}"
+    typography: "{typography.small}"
+    rounded: "{rounded.pill}"
+  area-band-ci:
+    backgroundColor: "{colors.ci-green}"
+    textColor: "{colors.ci-on-green}"
+    padding: "16px"
+  area-band-ci-title:
+    backgroundColor: "{colors.ci-green}"
+    textColor: "{colors.ci-gold-light}"
+    typography: "{typography.headline}"
+  area-band-tt:
+    backgroundColor: "{colors.tt-night}"
+    textColor: "{colors.tt-cream}"
+    padding: "16px"
+  area-band-tt-title:
+    backgroundColor: "{colors.tt-night}"
+    textColor: "{colors.tt-yellow}"
+    typography: "{typography.headline}"
+  item-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.card-title}"
+    rounded: "{rounded.lg}"
+  item-card-title-ci:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.book-title}"
+  item-card-price-ci:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ci-green}"
+    typography: "{typography.price-compact}"
+  item-card-price-tt:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.tt-orange}"
+    typography: "{typography.price-compact}"
+  item-mat:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.muted}"
+    typography: "{typography.small}"
+  item-kicker-ci:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ci-gold-deep}"
+    typography: "{typography.label}"
+  item-kicker-tt:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.tt-orange}"
+    typography: "{typography.label}"
+  buy-bar:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.price}"
+    height: "72px"
+  info-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
+    padding: "4px 14px"
+  info-card-label:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.muted}"
+    typography: "{typography.label}"
+  seller-strip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.on-dark}"
+    typography: "{typography.small}"
+    height: "44px"
+  seller-panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
+    padding: "12px 14px"
+  state-block:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.muted}"
+    typography: "{typography.body}"
+  dialog:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.xl}"
+  dialog-title:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.headline}"
+  dialog-foot:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.title}"
+  discard-confirm:
+    backgroundColor: "{colors.danger-soft}"
+    textColor: "{colors.danger}"
+    typography: "{typography.title}"
+    rounded: "{rounded.lg}"
+    padding: "16px"
+  pill-status-danger:
+    backgroundColor: "{colors.danger-soft}"
+    textColor: "{colors.danger}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "1px 8px"
+  pill-status-ok:
+    backgroundColor: "{colors.ok-soft}"
+    textColor: "{colors.ok}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "1px 8px"
+  pill-status-neutral:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.muted}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "1px 8px"
+  money-due:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.price}"
+  client-row:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.title}"
+    rounded: "{rounded.lg}"
+    padding: "12px 14px"
+  history-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
+    padding: "14px"
+  button-text-danger:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.danger}"
+    typography: "{typography.small}"
+    height: "44px"
   page:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
@@ -239,7 +407,7 @@ components:
 
 # Design System: Catálogo de Vendas do Paulo
 
-Direção escolhida pelo Paulo em 18/12/2026 (Direção 2 da Parada A). A tela-chave (início do catálogo e tela Hoje do sistema) foi aprovada pelo Paulo na Parada B, em 18/12/2026, e os valores abaixo são os que estão no código. Componente novo entra aqui antes de ser usado. Quem usa, o que vende e o que não pode se perder está no `PRODUCT.md`.
+Direção escolhida pelo Paulo em 18/12/2026 (Direção 2 da Parada A). A tela-chave (início do catálogo e tela Hoje do sistema) foi aprovada pelo Paulo na Parada B, em 18/12/2026, e os valores abaixo são os que estão no código. Os componentes das páginas internas, das janelas e do fiado (a partir de "Topo das páginas internas") entraram na Etapa 4, em 18/12/2026, e aguardam a revisão do Paulo. Componente novo entra aqui antes de ser usado. Quem usa, o que vende e o que não pode se perder está no `PRODUCT.md`.
 
 ## Overview
 
@@ -386,6 +554,51 @@ Folha com dois números lado a lado: "Já venceu" em vermelho e "A vencer" em ti
 
 ### Barra de abas e botão "Vender"
 Folha, 5 posições, ícone de linha de 20px com rótulo de 13px. Ativa em tinta e negrito. O "Vender" é um círculo de 56px em tinta, subindo 26px acima da barra.
+
+### Topo das páginas internas
+Nome da casa em Cormorant (leva ao início), com a troca "Livros | Produtos" à direita: uma pílula de duas metades, cada uma com 44px de altura; a metade da página atual fica em tinta com texto branco. Não há mais cabeçalho colorido nem "← Início": o nome da casa já volta ao início.
+
+### Faixa da marca
+Faixa na cor da marca no alto da lista (verde ou noite), com o logo e o título da área em Cormorant (ouro claro nos livros, amarelo na Tech The), igual à estante do início. No celular vai de borda a borda; de 768px em diante vira cartão de 16px de raio dentro da largura de 1180px.
+
+### Cartão de item
+Folha, borda de 1px na Linha, 16px de raio, sombra de cartão em repouso. A foto fica sobre um fundo de papel ("tapete") e é sempre mostrada inteira, sem cortar: capa de livro em 2 por 3 com cantos de 4px, foto de produto em quadrado com cantos de 8px. Assim fotos de formatos diferentes convivem. Abaixo: título (Cormorant 21px nos livros, Inter 15px negrito nos produtos, até 3 linhas), autor ou marca em cinza, e o preço com nome em tamanho compacto (18px) na cor da marca. O cartão leva `data-brand`: a cor vem com o item. Não leva selo "Novo" (todo item é novo) nem "Destaque"; só "Seminovo" e "Usado" ganham selo, e o estoque aparece só para o vendedor. Grade: 2 colunas no celular, 3 a partir de 768px, 4 a partir de 1024px.
+
+### Página do item
+Palco na cor da marca com a foto inteira e o logo no alto (como o destaque do início), tocar na foto amplia. Abaixo: a linha de etiqueta ("LIVRO" ou "PRODUTO" e a categoria, na cor de texto da marca), o título (Display em Cormorant nos livros, Product heading em Inter nos produtos), autor ou marca, selos de estado, opções, descrição (no máximo 65 caracteres por linha) e o cartão de informações. De 768px em diante, palco à esquerda (380px) e informações à direita.
+
+### Barra de compra
+O botão "Quero este" nunca fica fora da primeira tela. No celular, uma barra fixa embaixo (72px, folha, linha no alto) mostra o preço com nome à esquerda e o "Quero este" na cor da marca à direita; a página ganha 96px livres no fim. De 768px em diante a barra deixa de ser fixa e vira um cartão dentro da coluna de informações, com o botão na largura toda. Mensagens rápidas (toast) sobem para não ficar sob a barra.
+
+### Cartão de informações
+Folha com borda, 16px de raio. Uma linha por assunto, separadas por linha fina: rótulo em Label cinza ("Entrega", "Retirada", "Pagamento") e o texto em Body. O texto vem da planilha; nada é inventado aqui.
+
+### Faixa do vendedor
+No alto de toda página pública, só para o vendedor: tira de tinta de 44px com "Modo vendedor" à esquerda e, à direita, "Sistema" e "Ver como cliente". Rola junto com a página (não fica fixa, para nunca cobrir preço ou botão). No modo cliente vira "Você está vendo como cliente" com "Voltar ao modo vendedor". Some dentro do sistema. Substitui o selo flutuante, que cobria conteúdo.
+
+### Ferramentas do vendedor
+Cartão recolhível na página do item, com borda tracejada para dizer "só você vê". Dentro, uma ação principal em tinta ("Postar no Status") e as outras em secundário, duas por linha: "Enviar para grupo", "Editar item e estoque", "Vender fiado".
+
+### Estado da tela
+Bloco simples sobre o papel: título em Display, uma frase que diz o que houve e o que fazer, e os botões "Tentar de novo" (tinta) e "Falar com o Paulo". Três casos, cada um com a sua frase: sem internet e sem cópia ("Não foi possível abrir"), catálogo vazio ("Ainda não há itens") e item inexistente ("Este item saiu do catálogo"). A tela nunca afirma o que não sabe: sem internet não é "0 itens" nem "Nada encontrado".
+
+### Janela (diálogo)
+Folha, 20px de raio, sombra funda, largura máxima de 520px e nunca maior que a tela menos 24px. Título em Cormorant 24px, botão de fechar de 44px. Rola por dentro; o título fica no alto e o rodapé fica colado embaixo.
+
+### Rodapé da janela
+Faixa de folha colada embaixo da janela, com linha no alto: a mensagem de erro, o total quando houver (Nova venda) e o botão principal. Assim "Salvar" e o total nunca saem da vista, por mais comprido que seja o formulário.
+
+### Aviso de descarte
+Se a pessoa digitou alguma coisa e tenta sair (✕, Esc ou botão Voltar do celular; tocar fora da janela não fecha nada), a janela não fecha: aparece um bloco por cima, em fundo de alerta, com "Descartar o que você digitou?", a frase "Se sair agora, o que você preencheu se perde." e dois botões, "Continuar editando" (principal, recebe o foco) e "Descartar". Sem nada digitado, a janela fecha direto. O botão Voltar do celular fecha só a janela e não sai da tela que está atrás.
+
+### Selo de situação
+Pílula de Label. Vencido: texto vermelho sobre fundo de alerta. Pago ou concluído: verde sobre fundo de confirmação. Em aberto, parcial e cancelado: cinza com borda. O texto diz o estado; a cor só reforça.
+
+### Linha de cliente
+Cartão de folha com iniciais em círculo, nome (cortado com reticências), uma linha de apoio e, à direita, o saldo e o selo. Quem tem conta vencida mostra "R$ X vencido desde dd/mm/aaaa" em vermelho e vem primeiro na lista.
+
+### Ficha do cliente
+Alto: nome em Display e telefone formatado ("(86) 90000-0001"). Em seguida, o saldo dividido em dois números lado a lado: "Já venceu" (vermelho, só se houver) e "A vencer" (tinta, com a data mais próxima), e embaixo "Deve no total". Ações em ordem de uso: "Registrar pagamento" (principal), "Nova venda" e "Cobrar no WhatsApp" (secundários) e "Editar cliente" (texto). Cada item do histórico é um cartão de folha; "Cancelar" é um botão de texto vermelho pequeno no fim do cartão, nunca um botão cheio. A mensagem de cobrança cita só o que já venceu e, à parte, o que ainda vai vencer.
 
 ### Ícones
 Traço de 1,8px, cantos arredondados, 20px, sempre na cor do texto ao lado.
