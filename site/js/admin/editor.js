@@ -2,6 +2,7 @@
 import { esc } from '../util.js';
 import { parsePrice, categoriasDe } from '../data.js';
 import { toast } from '../share/share.js';
+import { backGuard } from '../backguard.js';
 import { getToken, setToken, readRow, saveItem, explainError } from './github.js';
 
 const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new';
@@ -37,23 +38,74 @@ async function shrinkPhoto(file) {
   }
 }
 
-export function openDialog(title) {
+/**
+ * Janela de formulário. Com `guard`, o que a pessoa digitou não se perde sem ela decidir:
+ * ✕, Esc e o Voltar do celular perguntam antes de descartar (DESIGN.md › Aviso de descarte).
+ * `close()` fecha na hora (depois de salvar) e devolve uma promessa que resolve quando o histórico assentou.
+ */
+export function openDialog(title, { guard = false } = {}) {
   const dlg = document.createElement('dialog');
   dlg.className = 'share-modal edit-modal';
   dlg.setAttribute('aria-label', title);
-  dlg.innerHTML = `<div class="share-head"><strong>${esc(title)}</strong>
+  dlg.innerHTML = `<div class="share-head"><strong class="dlg-title">${esc(title)}</strong>
     <button type="button" class="share-close" data-close aria-label="Fechar">✕</button></div><div class="edit-body"></div>`;
   document.body.appendChild(dlg);
-  const close = () => { window.removeEventListener('hashchange', close); dlg.close(); dlg.remove(); };
-  dlg.querySelector('[data-close]').addEventListener('click', close);
-  dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
-  window.addEventListener('hashchange', close); // "voltar" do celular fecha a edição
+  let dirty = false, closing = null;
+  const bg = backGuard(() => requestClose());
+  const start = location.hash;
+  const hc = () => { if (location.hash !== start) bg.abandon(); close(); }; // hashchange sem troca de endereço (bloqueio por inatividade): fecha e devolve o histórico
+  function close() {
+    if (closing) return closing;
+    window.removeEventListener('hashchange', hc);
+    dlg.close(); dlg.remove();
+    return (closing = bg.release());
+  }
+  function ask() {
+    const aberto = dlg.querySelector('.dlg-ask');
+    if (aberto) { aberto.querySelector('[data-keep]')?.focus(); return; }
+    const prev = document.activeElement; // para devolver o foco quando a pessoa continuar editando
+    const box = document.createElement('div');
+    box.className = 'dlg-ask';
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-labelledby', 'dlg-ask-t');
+    box.innerHTML = `<div class="dlg-ask-card"><strong id="dlg-ask-t">Descartar o que você digitou?</strong>
+      <p>Se sair agora, o que você preencheu se perde.</p>
+      <button type="button" class="btn btn-primary btn-block" data-keep>Continuar editando</button>
+      <button type="button" class="btn btn-secondary btn-block" data-drop>Descartar</button></div>`;
+    dlg.querySelector('.share-head').after(box); // logo abaixo do título: fica à vista mesmo com a janela rolada
+    const body = dlg.querySelector('.edit-body');
+    body.inert = true;
+    box.querySelector('[data-keep]').addEventListener('click', () => {
+      box.remove(); body.inert = false;
+      if (prev && prev !== document.body && prev.isConnected && dlg.contains(prev)) prev.focus();
+    });
+    box.querySelector('[data-drop]').addEventListener('click', () => { dirty = false; close(); });
+    box.querySelector('[data-keep]').focus();
+  }
+  function requestClose() {
+    if (guard && dirty) { bg.rearm(); ask(); return Promise.resolve(); }
+    return close();
+  }
+  const touch = () => { dirty = true; };
+  dlg.addEventListener('input', touch);
+  dlg.addEventListener('change', touch);
+  dlg.addEventListener('click', e => { if (e.target.closest('.edit-body button[type="button"]')) touch(); });
+  dlg.querySelector('[data-close]').addEventListener('click', requestClose);
+  dlg.addEventListener('cancel', e => { e.preventDefault(); requestClose(); });
+  // O Chrome fecha a janela sem deixar cancelar quando o Esc ou o Voltar vêm duas vezes seguidas, sem toque no meio.
+  // Se algo foi digitado, reabre e pergunta; senão, limpa tudo (histórico, escuta e a janela esquecida no HTML).
+  dlg.addEventListener('close', () => {
+    if (closing || !dlg.isConnected) return;
+    if (guard && dirty) { dlg.showModal(); bg.rearm(); ask(); } else close();
+  });
+  window.addEventListener('hashchange', hc);
   dlg.showModal();
-  return { body: dlg.querySelector('.edit-body'), close, dlg };
+  return { body: dlg.querySelector('.edit-body'), close, requestClose, dlg, clean: () => { dirty = false; } };
 }
 
 /** Pede a chave de acesso (uma vez por aparelho). */
-function showTokenForm({ body }, message, next) {
+function showTokenForm(ui, message, next) {
+  const { body } = ui;
   body.innerHTML = `
     ${message ? `<p class="notice">${esc(message)}</p>` : ''}
     <p>Para salvar alterações, este aparelho precisa de uma chave de acesso do GitHub. Faça uma vez:</p>
@@ -70,13 +122,14 @@ function showTokenForm({ body }, message, next) {
   body.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
     setToken(e.target.token.value.trim());
+    ui.clean(); // a chave já foi guardada: não é texto a perder
     next();
   });
 }
 
 /** Abre a edição de um item. onSaved() é chamado depois de gravar, para redesenhar a tela. */
 export function openEditor(item, area, catalog, onSaved) {
-  const ui = openDialog('Editar item');
+  const ui = openDialog('Editar item', { guard: true });
   const nameKey = area === 'livros' ? 'titulo' : 'nome';
 
   async function load() {
@@ -92,6 +145,7 @@ export function openEditor(item, area, catalog, onSaved) {
   }
 
   function showForm(row) {
+    ui.clean(); // a chave digitada na tela anterior não conta como alteração do item
     const cats = categoriasDe(catalog[area]);
     ui.body.innerHTML = `
       <form class="edit-form" novalidate>
@@ -109,14 +163,14 @@ export function openEditor(item, area, catalog, onSaved) {
         <label>Nome<input name="nome" value="${esc(row[nameKey])}"></label>
         <div class="edit-row">
           <label>Preço (R$)<input name="preco" inputmode="decimal" value="${esc(row.preco)}"></label>
-          <label>Promoção (R$)<input name="preco_promo" inputmode="decimal" value="${esc(row.preco_promo)}"></label>
+          <label>Preço no Pix (R$, opcional)<input name="preco_promo" inputmode="decimal" value="${esc(row.preco_promo)}"></label>
         </div>
         <label>Categoria<input name="categoria" list="edit-cats" value="${esc(row.categoria)}"></label>
         <datalist id="edit-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
         <label>Descrição<textarea name="descricao" rows="6">${esc(row.descricao)}</textarea></label>
-        <p class="notice" data-error hidden></p>
-        <button class="btn btn-primary btn-block" data-save>Salvar</button>
         <button type="button" class="edit-forget" data-forget>Remover a chave deste aparelho</button>
+        <div class="dlg-foot"><p class="notice" data-error role="alert" hidden></p>
+          <button class="btn btn-primary btn-block" data-save>Salvar</button></div>
       </form>`;
     const form = ui.body.querySelector('form');
     const f = form.elements;
@@ -151,7 +205,7 @@ export function openEditor(item, area, catalog, onSaved) {
       const estoque = f.estoque.value.trim();
       if (!nome) return fail('O nome não pode ficar vazio.');
       if (!preco) return fail('Confira o preço.');
-      if (promo === null || (promo !== '' && promo >= preco)) return fail('A promoção deve ficar vazia ou ser menor que o preço.');
+      if (promo === null || (promo !== '' && promo >= preco)) return fail('O preço no Pix deve ficar vazio ou ser menor que o preço.');
       if (!/^\d*$/.test(estoque)) return fail('Estoque: use um número inteiro ou deixe vazio.');
 
       const next = {

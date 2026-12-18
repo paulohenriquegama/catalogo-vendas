@@ -1,14 +1,15 @@
-// Detalhe do item (§5.4) e "Quero este" (§5.5).
-import { AREAS, areaHeader } from '../layout.js';
-import { esc, priceHTML, estadoLabel, WA_ICON } from '../util.js';
+// Detalhe do item (DESIGN.md › Página do item, Barra de compra, Cartão de informações) e "Quero este" (§5.5).
+import { AREAS } from '../layout.js';
+import { esc, priceHTML, estadoNota, WA_ICON, ART_ICON, SHARE_ICON } from '../util.js';
 import { buildWhatsAppOrderUrl } from '../whatsapp.js';
-import { cardHTML, attachCoverFallback, stockBadge } from './list.js';
+import { attachCoverFallback, stockBadge } from './list.js';
+import { shelfHTML } from './home.js';
+import { pageTop, pageFooter, stateBlock, wireRetry, lastList } from './page.js';
 import { isSeller } from '../seller.js';
 import { isAdmin } from '../fiado/access.js';
 import { openEditor } from '../admin/editor.js';
 import { attachZoom } from '../zoom.js';
 import { shareItem, shareReferral } from '../share/share.js';
-import { ART_ICON, SHARE_ICON } from '../util.js';
 
 export { buildWhatsAppOrderUrl };
 
@@ -16,48 +17,63 @@ export function renderDetail(root, { area, id, catalog }) {
   const a = AREAS[area];
   const item = catalog[area].find(i => i.id === id);
   if (!item) {
-    root.innerHTML = `${areaHeader(area)}
-      <div class="container not-found">
-        <h1 class="area-title">Item não encontrado</h1>
-        <p class="muted">Esse item pode ter saído do catálogo ou o link está incompleto.</p>
-        <a class="btn btn-primary" href="#/${area}">Ver o catálogo de ${esc(a.title)}</a>
-      </div>`;
+    // Sem internet e sem cópia, não dá para dizer que o item acabou: o link pode ser válido.
+    root.innerHTML = `<div class="pg">${pageTop(area)}${catalog.error
+      ? stateBlock({ title: 'Não foi possível abrir este item', text: 'A internet parece fraca ou fora do ar, e este aparelho ainda não tem uma cópia do catálogo. O link pode estar certo: confira a conexão e tente de novo.', retry: true, config: catalog.config, role: 'alert' })
+      : stateBlock({ title: 'Este item não está mais no catálogo', text: 'Ele pode ter saído ou o link está incompleto. Se o link é novo, tente de novo em instantes. Veja o que há disponível ou fale com o Paulo.', config: catalog.config, more: `<a class="vt-more" href="#/${area}">Ver ${esc(a.title.toLowerCase())}</a>` })}</div>`;
+    wireRetry(root);
     return;
   }
   const cfg = catalog.config;
   const mesmos = catalog[area].filter(i => i.id !== id && i.categoria === item.categoria);
   const outros = catalog[area].filter(i => i.id !== id && i.categoria !== item.categoria);
-  const veja = [...mesmos, ...outros].filter(i => i.estoque !== 0).slice(0, 4);
-  const linhas = [
-    item.autor && `<p class="detail-sub">${esc(item.autor)}${item.editora ? ' · ' + esc(item.editora) : ''}</p>`,
-    item.marca_produto && `<p class="detail-sub">${esc(item.marca_produto)}</p>`,
-  ].filter(Boolean).join('');
+  const veja = [...mesmos, ...outros].filter(i => i.estoque !== 0).slice(0, 8);
+  const by = item.autor ? esc(item.autor) + (item.editora ? ' · ' + esc(item.editora) : '') : esc(item.marca_produto || '');
+  const nota = estadoNota(item.estado);
+  const tags = `${nota ? `<span class="tag">${esc(nota)}</span>` : ''}${stockBadge(item)}`;
+  const seller = isSeller();
+  const fatos = [
+    cfg.texto_entrega && ['Entrega', esc(cfg.texto_entrega)],
+    cfg.endereco_retirada && ['Retirada', esc(cfg.endereco_retirada) + (/^https:\/\//.test(cfg.url_mapa || '') ? ` · <a href="${esc(cfg.url_mapa)}" target="_blank" rel="noopener">Ver no mapa</a>` : '')],
+    cfg.texto_pagamento && ['Pagamento', esc(cfg.texto_pagamento)],
+  ].filter(Boolean);
 
-  root.innerHTML = `${areaHeader(area)}
-    <div class="container detail">
-      <a class="crumb" href="#/${area}">← ${esc(a.title)}</a>
-      <div class="detail-grid">
-        <div class="detail-cover ratio-${area}">${item.imagem ? `<img data-cover src="${esc(item.imagem)}" alt="${esc(item.nome)}">` : `<div class="cover-fallback">${esc(a.title)}</div>`}</div>
-        <div class="detail-info">
-          <h1>${esc(item.nome)}</h1>${linhas}
-          <p><span class="badge">${esc(estadoLabel(item.estado))}</span> ${item.categoria ? `<span class="badge">${esc(item.categoria)}</span>` : ''} ${stockBadge(item)}</p>
-          <p class="detail-price">${priceHTML(item)}</p>
-          ${item.variacoes ? `<p class="muted"><strong>Opções:</strong> ${esc(item.variacoes)}</p>` : ''}
-          <a class="btn btn-primary btn-block" id="want" href="${buildWhatsAppOrderUrl(item, area, cfg)}" target="_blank" rel="noopener">${WA_ICON} Quero este</a>
-          <div id="seller-actions" class="seller-actions">${isSeller() && item.estoque !== 0 ? `<button type="button" class="btn btn-primary" data-art="status">${ART_ICON} Postar no Status</button><button type="button" class="btn btn-secondary" data-art="group">${ART_ICON} Enviar para grupo</button>` : ''}${isSeller() ? '<button type="button" class="btn btn-secondary btn-block" data-edit>Editar item e estoque</button>' : ''}${isAdmin() ? '<button type="button" class="btn btn-secondary btn-block" data-fiado>Vender fiado</button>' : ''}<button type="button" class="btn btn-secondary btn-block" data-referral>${SHARE_ICON} Indicar a um amigo</button></div>
-          ${item.descricao ? `<p class="detail-desc">${esc(item.descricao)}</p>` : ''}
-          ${cfg.texto_entrega || cfg.texto_pagamento || cfg.endereco_retirada ? `<ul class="info-list">
-            ${cfg.texto_entrega ? `<li><strong>Entrega:</strong> ${esc(cfg.texto_entrega)}</li>` : ''}
-            ${cfg.endereco_retirada ? `<li><strong>Retirada:</strong> ${esc(cfg.endereco_retirada)}${/^https:\/\//.test(cfg.url_mapa || '') ? ` · <a href="${esc(cfg.url_mapa)}" target="_blank" rel="noopener">Ver no mapa</a>` : ''}</li>` : ''}
-            ${cfg.texto_pagamento ? `<li><strong>Pagamento:</strong> ${esc(cfg.texto_pagamento)}</li>` : ''}</ul>` : ''}
+  root.innerHTML = `<div class="pg pg-detail-page">
+    ${pageTop(area)}
+    <article class="pg-detail" data-brand="${a.brand}">
+      <a class="pg-crumb" href="${esc(lastList(area))}">← ${esc(a.title)}</a>
+      <div class="pg-hero">
+        <div class="pg-stage ratio-stage-${area}">
+          <div class="pg-photo-box">${item.imagem ? `<img class="pg-photo" data-cover src="${esc(item.imagem)}" alt="${esc(item.nome)}" fetchpriority="high">` : `<div class="cover-fallback">${esc(a.title)}</div>`}</div>
+          <img class="vt-logo" src="${a.logo}" alt="${esc(a.alt)}">
+        </div>
+        <div class="pg-info">
+          <p class="pg-kicker">${area === 'livros' ? 'Livro' : 'Produto'}${item.categoria ? ' · ' + esc(item.categoria) : ''}</p>
+          <h1 class="pg-h1">${esc(item.nome)}</h1>
+          ${by ? `<p class="pg-detail-by">${by}</p>` : ''}
+          ${tags ? `<p class="pg-tags">${tags}</p>` : ''}
+          ${item.variacoes ? `<p class="pg-opts"><strong>Opções:</strong> ${esc(item.variacoes)}</p>` : ''}
+          <div class="pg-buy">
+            <div class="pg-buy-price">${priceHTML(item)}</div>
+            <a class="vt-want" id="want" href="${esc(buildWhatsAppOrderUrl(item, area, cfg))}" target="_blank" rel="noopener">${WA_ICON}Quero este</a>
+          </div>
+          ${item.descricao ? `<p class="pg-desc">${esc(item.descricao)}</p>` : seller ? '<p class="pg-desc-empty">Este item ainda não tem descrição. Use "Editar item e estoque" nas ferramentas do vendedor para escrever uma.</p>' : ''}
+          ${fatos.length ? `<dl class="pg-facts">${fatos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+          <button type="button" class="pg-share" data-referral>${SHARE_ICON} Indicar a um amigo</button>
+          ${seller ? `<details class="pg-seller" open id="seller-actions"><summary>Ferramentas do vendedor <span>só você vê</span></summary><div class="pg-seller-grid">
+            ${item.estoque !== 0 ? `<button type="button" class="btn btn-primary btn-block" data-art="status">${ART_ICON} Postar no Status</button><button type="button" class="btn btn-secondary" data-art="group">${ART_ICON} Enviar para grupo</button>` : ''}
+            <button type="button" class="btn btn-secondary" data-edit>Editar item e estoque</button>
+            ${isAdmin() ? '<button type="button" class="btn btn-secondary" data-fiado>Vender fiado</button>' : ''}</div></details>` : ''}
         </div>
       </div>
-      ${veja.length ? `<section class="related"><h2>Veja também</h2><div class="grid" id="rel">${veja.map(cardHTML).join('')}</div>
-        <p><a class="btn btn-secondary" href="#/${area}">Ver o catálogo inteiro</a></p></section>` : `<p><a class="btn btn-secondary" href="#/${area}">Ver o catálogo inteiro</a></p>`}
-    </div>`;
+    </article>
+    ${veja.length ? shelfHTML(area, veja, { title: 'Veja também', link: `Ver ${catalog[area].length === 1 ? 'o item' : 'os ' + catalog[area].length}`, max: 8 }) : ''}
+    ${pageFooter(cfg)}
+  </div>`;
+  document.body.classList.add('has-buy');
   attachCoverFallback(root, area);
-  attachZoom(root.querySelector('.detail-cover'));
-  root.querySelector('#seller-actions').addEventListener('click', e => {
+  attachZoom(root.querySelector('.pg-photo-box'));
+  root.querySelector('.pg-info').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.art) shareItem(item, area, b.dataset.art, cfg);
     else if (b.hasAttribute('data-edit')) openEditor(item, area, catalog, () => renderDetail(root, { area, id, catalog }));
