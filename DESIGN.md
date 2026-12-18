@@ -1,0 +1,406 @@
+---
+name: "Catálogo de Vendas do Paulo"
+description: "Hoje no catálogo: a vitrine diária do Paulo, com livros, produtos e fiado num só lugar."
+colors:
+  paper: "#F6F4F0"
+  surface: "#FFFFFF"
+  ink: "#2A2623"
+  muted: "#6A645E"
+  line: "#E2DED8"
+  ci-green: "#1A3C34"
+  ci-on-green: "#F3F0E6"
+  ci-gold: "#B08840"
+  ci-gold-deep: "#8A6A2C"
+  ci-gold-light: "#C99F5E"
+  ci-cream: "#FBF8F1"
+  tt-orange: "#CC3608"
+  tt-ember: "#FF8A4C"
+  tt-yellow: "#FFC72F"
+  tt-night: "#1C1410"
+  tt-sand: "#E6D5C8"
+  tt-cream: "#FFF8F2"
+  danger: "#A32A1E"
+  danger-soft: "#FBEAE7"
+  ok: "#1F6B4F"
+  ok-soft: "#E5F2EC"
+  on-dark: "#FFFFFF"
+typography:
+  display:
+    fontFamily: "Cormorant Garamond, Georgia, serif"
+    fontSize: "2rem"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Cormorant Garamond, Georgia, serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.01em"
+  book-title:
+    fontFamily: "Cormorant Garamond, Georgia, serif"
+    fontSize: "1.3125rem"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "0em"
+  title:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "-0.005em"
+  price:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+    fontFeature: "\"tnum\" 1"
+  body:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "0em"
+  small:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: "0.01em"
+  label:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 700
+    lineHeight: 1.4
+    letterSpacing: "0.08em"
+rounded:
+  cover: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
+  pill: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  xxl: "32px"
+components:
+  button-want-tt:
+    backgroundColor: "{colors.tt-orange}"
+    textColor: "{colors.on-dark}"
+    typography: "{typography.title}"
+    rounded: "{rounded.md}"
+    padding: "0 20px"
+    height: "48px"
+  button-want-ci:
+    backgroundColor: "{colors.ci-green}"
+    textColor: "{colors.on-dark}"
+    typography: "{typography.title}"
+    rounded: "{rounded.md}"
+    padding: "0 20px"
+    height: "48px"
+  button-secondary:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: "48px"
+  button-primary-system:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.on-dark}"
+    typography: "{typography.title}"
+    rounded: "{rounded.md}"
+    padding: "0 20px"
+    height: "48px"
+  chip-filter:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    rounded: "{rounded.pill}"
+    padding: "0 14px"
+    height: "40px"
+  chip-filter-active:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.on-dark}"
+    typography: "{typography.small}"
+    rounded: "{rounded.pill}"
+    padding: "0 14px"
+    height: "40px"
+  story-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
+  story-stage-tt:
+    backgroundColor: "{colors.tt-night}"
+    textColor: "{colors.tt-sand}"
+    height: "230px"
+  story-stage-ci:
+    backgroundColor: "{colors.ci-green}"
+    textColor: "{colors.ci-on-green}"
+    height: "230px"
+  price-tt:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.tt-orange}"
+    typography: "{typography.price}"
+  price-ci:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ci-green}"
+    typography: "{typography.price}"
+  price-condition:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.muted}"
+    typography: "{typography.small}"
+  story-ring-label:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    size: "62px"
+  shelf-ci:
+    backgroundColor: "{colors.ci-green}"
+    textColor: "{colors.ci-on-green}"
+    padding: "16px 0 16px 16px"
+  shelf-ci-title:
+    backgroundColor: "{colors.ci-green}"
+    textColor: "{colors.ci-gold-light}"
+    typography: "{typography.headline}"
+  shelf-tt:
+    backgroundColor: "{colors.tt-night}"
+    textColor: "{colors.tt-cream}"
+    padding: "16px 0 16px 16px"
+  shelf-tt-title:
+    backgroundColor: "{colors.tt-night}"
+    textColor: "{colors.tt-yellow}"
+    typography: "{typography.headline}"
+  brand-label-ci:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ci-gold-deep}"
+    typography: "{typography.label}"
+  dispatch-card:
+    backgroundColor: "{colors.tt-night}"
+    textColor: "{colors.tt-sand}"
+    rounded: "{rounded.lg}"
+    padding: "14px"
+  pill-scheduled:
+    backgroundColor: "{colors.tt-yellow}"
+    textColor: "{colors.tt-night}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "1px 8px"
+  system-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "14px"
+  money-overdue:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.danger}"
+    typography: "{typography.price}"
+  alert-overdue:
+    backgroundColor: "{colors.danger-soft}"
+    textColor: "{colors.danger}"
+    rounded: "{rounded.md}"
+    padding: "12px 14px"
+  alert-ok:
+    backgroundColor: "{colors.ok-soft}"
+    textColor: "{colors.ok}"
+    rounded: "{rounded.md}"
+    padding: "12px 14px"
+  input:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "48px"
+  tab-bar:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.muted}"
+    typography: "{typography.small}"
+    height: "70px"
+  tab-bar-active:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+  fab-sell:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.on-dark}"
+    rounded: "{rounded.pill}"
+    size: "56px"
+  page:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+---
+
+# Design System: Catálogo de Vendas do Paulo
+
+Direção escolhida pelo Paulo em 18/12/2026 (Direção 2 da Parada A). Este arquivo vem antes do código: os valores abaixo são o alvo da tela-chave. Depois da Parada B, ele é atualizado com o que for aprovado de fato. Quem usa, o que vende e o que não pode se perder está no `PRODUCT.md`.
+
+## Overview
+
+**Creative North Star: "Hoje no catálogo"**
+
+O catálogo fala a língua que o cliente e o Paulo já usam todo dia: o Status do WhatsApp. Cada dia tem seus destaques. Eles passam sozinhos, um de cada vez, com a foto grande, o preço com o nome de cada condição e o botão "Quero este" sempre à vista. Logo abaixo, cada marca tem a sua estante. O cliente sente movimento ao abrir, mas nunca perde o que está lendo.
+
+A base é a "casa" do Paulo: papel claro e tinta escura, neutros e calmos. As marcas entram com os itens. Um livro chega com o verde e o ouro do Cristão Integral; um produto chega com o preto e o laranja da Tech The. Assim as duas identidades convivem sem brigar, e o conjunto tem dono. Do lado do Paulo, o sistema abre na tela "Hoje": o que divulgar, quem cobrar e um botão "Vender" ao alcance do polegar.
+
+O que esta direção recusa: cara de folheto de supermercado (preço gritando em todo canto), a vitrine genérica de grade igual de cartões, e o movimento que distrai (carrossel sem pausa, coisas pulando enquanto se lê).
+
+**Key Characteristics:**
+- Destaques do dia em formato de Status, com troca automática e pausa ao toque.
+- Casa neutra; a cor da marca vem com o item.
+- Preço sempre com nome: "no Pix" e "no cartão".
+- Estantes por marca, deslizando na horizontal.
+- Sistema com a tela "Hoje" e barra de abas embaixo, para uma mão só.
+
+## Colors
+
+Uma casa neutra de papel e tinta, e duas paletas de marca que só aparecem junto dos seus itens.
+
+### Primary
+- **Tinta da casa** (#2A2623): texto principal, botão principal do sistema, aba ativa, botão "Vender".
+- **Papel da casa** (#F6F4F0): fundo de todas as telas.
+- **Folha** (#FFFFFF): cartões, campos, barra de abas.
+
+### Secondary
+- **Verde Cristão Integral** (#1A3C34): fundo do palco e da estante dos livros, botão "Quero este" e preço dos livros.
+- **Ouro claro** (#C99F5E): títulos sobre o verde.
+- **Ouro escuro** (#8A6A2C): rótulos de livro sobre fundo claro e o anel dos destaques de livro.
+- **Ouro da marca** (#B08840): só em áreas decorativas grandes. Não serve para texto nem para indicar estado sobre o papel (2,96:1).
+- **Texto sobre o verde** (#F3F0E6).
+
+### Tertiary
+- **Laranja Tech The** (#CC3608): botão "Quero este" e preço dos produtos, anel dos destaques de produto.
+- **Noite Tech The** (#1C1410): fundo do palco e da estante dos produtos, cartão do disparo.
+- **Amarelo Tech The** (#FFC72F): títulos sobre a noite e o selo "Programado".
+- **Brasa** (#FF8A4C): destaque de texto sobre a noite.
+- **Areia** (#E6D5C8): texto corrido sobre a noite.
+
+### Neutral
+- **Cinza de apoio** (#6A645E): datas, autor, condição de preço, rótulos de aba.
+- **Linha** (#E2DED8): divisórias e bordas de cartão.
+- **Vencido** (#A32A1E) sobre **fundo de alerta** (#FBEAE7): só para dinheiro que já venceu e erros.
+- **Em dia** (#1F6B4F) sobre **fundo de confirmação** (#E5F2EC): pagamento registrado e ações concluídas.
+
+### Named Rules
+**The Casa Neutra Rule.** A tela é da casa; a cor é do item. Laranja e verde nunca dividem o mesmo componente. Uma tela pode ter as duas marcas, cada uma no seu bloco.
+
+**The Vencido é Vencido Rule.** O vermelho aparece só no valor que já venceu. O que ainda vai vencer fica em tinta, separado, com a data.
+
+## Typography
+
+**Fonte de título:** Cormorant Garamond (Georgia como reserva). É a voz da casa e dos livros: nome da casa, saudação, títulos de estante e títulos de livro.
+
+**Fonte de texto:** Inter (system-ui como reserva). Faz todo o resto: título de produto, preço, botões, formulários e números do fiado.
+
+São só duas famílias. Archivo e Source Sans 3 saem do site, o que também deixa menos arquivos para baixar. O caráter da Tech The fica no logo, nas cores e no peso dos preços.
+
+### Hierarchy
+- **Display** (Cormorant 600, 32px, 1.1, -0.01em): título de página do sistema ("Bom dia, Paulo") e título do livro na página do item.
+- **Headline** (Cormorant 600, 24px, 1.15, -0.01em): nome da casa no topo e títulos das estantes.
+- **Book title** (Cormorant 600, 21px, 1.15): título de livro no destaque e nos cartões.
+- **Title** (Inter 600, 17px, 1.3): título de produto, títulos de cartão do sistema e texto de botão.
+- **Price** (Inter 700, 24px, 1.1, -0.02em, algarismos de mesma largura): preço principal e valores do fiado.
+- **Body** (Inter 400, 16px, 1.5): texto corrido, campos e descrições. No máximo 65 caracteres por linha.
+- **Small** (Inter 400, 13px, 1.45, 0.01em): autor, datas, condição de preço, legenda dos destaques e rótulos de aba.
+- **Label** (Inter 700, 11px, 1.4, 0.08em, maiúsculas): "no Pix", nome da marca acima do título, selos. Nunca abaixo de 11px.
+
+### Named Rules
+**The Preço com Nome Rule.** Todo preço diz o que é. O menor vem como "no Pix"; o maior, como "no cartão". Item com um só preço não leva rótulo. "Promoção" é outra coisa, só para preço que caiu para todos.
+
+## Layout
+
+Celular primeiro, a partir de 360px de largura.
+
+- **Margens:** 16px nas laterais (lg). O cartão de destaque usa 12px (md) para ganhar largura.
+- **Ritmo vertical:** múltiplos de 4px (xs 4, sm 8, md 12, lg 16, xl 24, xxl 32). Entre blocos da página, 24px.
+- **Início do catálogo, de cima para baixo:** topo com o nome da casa e a busca, fila de destaques em bolinhas (62px), destaque do dia (palco de 230px mais o corpo com preço e botões), estante do Cristão Integral e estante da Tech The.
+- **Regra de dobra:** a 360x640 o botão "Quero este" do destaque precisa aparecer sem rolar. Se não couber, o palco diminui, nunca o botão.
+- **Estantes:** rolagem horizontal; capas de 80x120px com 10px entre elas. A última capa aparece cortada, para mostrar que há mais.
+- **Sistema:** barra de abas fixa embaixo (70px) com Hoje, Catálogo, Vender (botão central de 56px), Fiado e Divulgar. O conteúdo deixa 70px livres no fim para não ficar sob a barra.
+- **Telas largas (a validar na tela-chave):** de 768px em diante, o destaque e a primeira estante ficam lado a lado, com largura máxima de 1120px. De 1024px em diante, a barra de abas do sistema vira uma coluna lateral.
+
+## Elevation & Depth
+
+Quase plano. A profundidade vem do contraste entre papel e folha e de sombras macias em poucos lugares.
+
+**Shadow Vocabulary:**
+- **Cartão em repouso** (`0 1px 2px rgba(0,0,0,.08), 0 12px 24px -16px rgba(0,0,0,.4)`): destaque do dia e cartões do sistema.
+- **Foto em destaque** (`0 14px 28px -12px rgba(0,0,0,.6)`): foto do item sobre o palco escuro.
+- **Capa na estante** (`0 6px 12px -6px rgba(0,0,0,.6)`): capas e fotos nas estantes.
+- **Botão flutuante** (`0 8px 16px -8px rgba(0,0,0,.6)`): só o botão "Vender".
+
+### Named Rules
+**The Movimento com Freio Rule.** Só uma coisa se move sozinha por tela: o destaque do dia (5 segundos por item, com as barrinhas de progresso). Tocar pausa; tocar de novo segue; arrastar para o lado troca. Com "reduzir movimento" ligado no celular, nada se move: aparece o primeiro destaque, parado, com setas. Ao abrir, as estantes deslizam uma vez (até 1,1s, curva `cubic-bezier(.23, 1, .32, 1)`). A foto do destaque pode "respirar" de leve, no máximo 4px. Nada se move por baixo de um texto que a pessoa está lendo.
+
+## Shapes
+
+Cantos suaves que crescem com o tamanho da peça.
+
+- **Capa de livro** (4px): capas reais, quase retas, como livro de verdade.
+- **Miniaturas** (8px): fotos pequenas no sistema.
+- **Botões e campos** (12px).
+- **Cartões do sistema** (16px).
+- **Destaque do dia** (20px): a peça mais importante da tela.
+- **Bolinhas dos destaques, selos e filtros** (999px).
+- **Bordas:** 1px na cor Linha nos cartões; 1,5px nos botões secundários e filtros. Anel dos destaques com 2,5px: laranja nos produtos, ouro escuro nos livros, Linha nos já vistos.
+
+## Components
+
+### Botão "Quero este"
+A ação mais importante do catálogo. Fundo da marca do item (laranja nos produtos, verde nos livros), texto branco, ícone de conversa, 48px de altura, cantos de 12px. Ocupa a largura que sobra ao lado do botão "Detalhes". Ao tocar, escurece de leve e encolhe para 98%. Foco com anel de 3px na cor da tinta, afastado 2px. Abre o WhatsApp com a mensagem do item.
+
+### Botão secundário
+Folha com borda de 1,5px na Linha, texto em tinta, 48px. Usado em "Detalhes", "Ver", "Cobrar".
+
+### Botão principal do sistema
+Tinta com texto branco, 48px. Salvar venda, registrar pagamento. Desativado: 40% de opacidade e sem resposta ao toque, sempre com o motivo escrito ao lado.
+
+### Filtros
+Pílulas de 40px de altura (área de toque de 44px com a margem). Ativa: tinta com texto branco. Inativa: folha com borda.
+
+### Destaques do dia (assinatura)
+Fila de bolinhas de 62px com a foto e uma legenda curta embaixo, rolando na horizontal. Abaixo, o cartão de destaque: barrinhas de progresso no alto, palco escuro da marca com a foto e o logo da marca no canto, e o corpo em folha com título, preço com nome, condição em cinza e os botões. Tocar numa bolinha leva ao destaque dela.
+
+### Estante
+Faixa inteira na cor da marca, título em Cormorant à esquerda, "Ver os 13" à direita, capas rolando na horizontal. Uma por marca.
+
+### Cartão do disparo
+Fundo noite, texto em areia, selo amarelo "Programado", miniaturas dos itens do dia e para onde vai (Status e grupos). Função futura: até a pesquisa técnica, o cartão mostra a fila do dia e um botão para postar com um toque.
+
+### Cartão do fiado
+Folha com dois números lado a lado: "Já venceu" em vermelho e "A vencer" em tinta. Abaixo, a lista de quem deve, com o valor e a data em cinza, e o botão "Cobrar" ou "Ver".
+
+### Campos
+48px de altura, folha, borda de 1,5px na Linha, rótulo sempre visível acima. Foco: borda em tinta. Erro: borda e mensagem em vermelho logo abaixo do campo, dizendo como corrigir.
+
+### Barra de abas e botão "Vender"
+Folha, 5 posições, ícone de linha de 20px com rótulo de 13px. Ativa em tinta e negrito. O "Vender" é um círculo de 56px em tinta, subindo 26px acima da barra.
+
+### Ícones
+Traço de 1,8px, cantos arredondados, 20px, sempre na cor do texto ao lado.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** mostrar o "Quero este" sem rolar no destaque, a 360x640.
+- **Do** escrever "no Pix" e "no cartão" junto de cada preço, quando houver dois.
+- **Do** dar a cada item a cor da sua marca e manter a casa em papel (#F6F4F0) e tinta (#2A2623).
+- **Do** pausar o destaque ao toque e parar todo movimento com "reduzir movimento" ligado.
+- **Do** separar no fiado o que já venceu do que ainda vai vencer, com data.
+- **Do** manter toda área de toque com 44px ou mais.
+- **Do** marcar como PENDENTE o que falta (descrição, nota do Paulo) e como EXEMPLO os dados de teste.
+
+### Don't:
+- **Don't** usar laranja e verde no mesmo componente.
+- **Don't** usar o ouro da marca (#B08840) em texto ou como único sinal de estado sobre fundo claro.
+- **Don't** pôr mais de uma coisa se mexendo sozinha na mesma tela.
+- **Don't** usar letra abaixo de 11px nem maiúsculas sem espaçamento de 0,06em ou mais.
+- **Don't** usar uma terceira família de letra.
+- **Don't** chamar de "promoção" o preço do Pix.
+- **Don't** prometer envio para outras cidades: a entrega é em mãos ou retirada.
