@@ -53,7 +53,11 @@ export function renderAdmin(root, clienteId = '', getCatalog = () => null) {
     $('[data-status]').classList.toggle('warn', !!(st.pendentes || st.erro));
     $('[data-avisos]').innerHTML = avisosEstoque.map((a, n) => `<p class="notice fiado-aviso" role="alert">${esc(a)} <button type="button" class="btn btn-secondary" data-acao="dispensar" data-n="${n}">Dispensar</button></p>`).join('');
     if (clienteId) $('[data-corpo]').innerHTML = htmlCliente(db, clienteId);
-    else { $('[data-resumo]').innerHTML = htmlResumo(db); $('[data-lista]').innerHTML = htmlLista(db); }
+    else {
+      const ul = $('[data-lista]');
+      $('[data-resumo]').innerHTML = htmlResumo(db); ul.innerHTML = htmlLista(db);
+      ul.classList.toggle('enter', !ul.dataset.drawn); ul.dataset.drawn = '1'; // escalonado só na 1ª pintura (busca e filtro não repetem)
+    }
   };
   desenhar = pintar;
   window.addEventListener('fiadochange', pintar);
@@ -121,6 +125,7 @@ function htmlLista(db) {
     return `<li class="empty">${vazio}</li>`;
   }
   return lista.map(l => `<li><a class="fiado-linha${l.vencido ? ' fiado-linha-venc' : ''}" href="#/admin/cliente/${encodeURIComponent(l.cliente.id)}">
+    <span class="fiado-avatar" aria-hidden="true">${esc(iniciais(l.cliente.nome))}</span>
     <span class="fiado-nome"><strong>${esc(l.cliente.nome)}</strong>
       <small>${l.maisAntiga ? 'Compra em aberto desde ' + dmy(l.maisAntiga) : 'Sem dívida'}</small></span>
     <span class="fiado-valor">${l.vencido ? selo('vencido', 'venc') : ''}<strong>${fmtMoney(l.saldo)}</strong></span></a></li>`).join('');
@@ -222,4 +227,10 @@ function renderPin(root) {
     msg('Conferindo a chave...');
     try { await esqueciPin(f.chave.value, f.pin.value); volta(); } catch (err) { msg(err.message); }
   });
+}
+
+/** Iniciais para o avatar (primeira e última palavra do nome). */
+function iniciais(nome) {
+  const p = String(nome || '').trim().split(/\s+/).filter(Boolean);
+  return ((p[0] || '')[0] || '').toUpperCase() + (p.length > 1 ? (p[p.length - 1][0] || '').toUpperCase() : '');
 }

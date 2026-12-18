@@ -271,3 +271,80 @@ body:has(#seller-badge) .fiado { padding-bottom: 5.5rem; } /* espaço para o sel
 @keyframes fade-only { from { opacity: 0; } }
 /* O 1o toast nasce ja com .show e por isso aparecia sem animar: @starting-style resolve sem mexer no JS */
 @starting-style { .toast.show { opacity: 0; transform: translate(-50%, 150%); } }
+
+/* Gestão do fiado: mesmo vocabulário de movimento, mais contido (uso diário) */
+.fiado { animation: route-in 180ms var(--ease-out) both; }
+.fiado-linha { transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease; }
+.fiado-linha:active { transform: scale(0.985); }
+@media (hover: hover) and (pointer: fine) { .fiado-linha:hover { background: var(--bg); } }
+.fiado-clientes.enter > li { animation: route-in 240ms var(--ease-out) both; }
+.fiado-clientes.enter > :nth-child(2) { animation-delay: 35ms; } .fiado-clientes.enter > :nth-child(3) { animation-delay: 65ms; }
+.fiado-clientes.enter > :nth-child(4) { animation-delay: 90ms; } .fiado-clientes.enter > :nth-child(n+5) { animation-delay: 110ms; }
+.fiado-msg, .fiado-status { transition: color 160ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .fiado, .fiado-clientes.enter > li { animation-name: fade-only; }
+  .fiado-linha:active { transform: none; }
+}
+
+/* ===== Design v2: base comum às duas marcas e à gestão ===== */
+.area-header { border-bottom: 2px solid color-mix(in srgb, var(--hero-accent) 65%, transparent); }
+.area-title { padding: 1.75rem 0 .35rem; font-size: calc(2.2rem * var(--head-scale, 1)); letter-spacing: -0.01em; }
+.area-title::after, .fiado-titulo::after { content: ""; display: block; width: 44px; height: 3px; margin-top: .55rem; border-radius: 2px; background: var(--accent); }
+.btn { letter-spacing: .005em; }
+.btn-primary:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 8px 16px -10px var(--primary); }
+.search input { border-width: 1.5px; box-shadow: inset 0 1px 2px var(--shadow-soft); }
+.chip { border-width: 1.5px; font-size: .9rem; }
+.result-count { font-variant-numeric: tabular-nums; }
+
+/* Cards do catálogo */
+.card { box-shadow: var(--shadow-1); }
+.card-cover { border-bottom: 1px solid var(--line); }
+.card-body { padding: .8rem .9rem 1rem; gap: .4rem; }
+.card-title { font-size: calc(1.05rem * var(--head-scale, 1)); line-height: 1.2; letter-spacing: -0.005em; -webkit-line-clamp: 4; line-clamp: 4; text-wrap: balance; }
+.card-sub { font-size: .875rem; }
+.badge, .fiado-selo { font-size: .66rem; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; padding: .12rem .5rem; }
+.price-now { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.price-old { font-variant-numeric: tabular-nums; }
+.card .price-now { font-size: 1.2rem; }
+
+/* Detalhe */
+.detail-cover { box-shadow: var(--shadow-1); }
+.detail-info h1 { font-size: calc(2rem * var(--head-scale, 1)); letter-spacing: -0.01em; text-wrap: balance; }
+.detail-price .price-now { font-size: 1.9rem; }
+.detail-desc { max-width: 65ch; line-height: 1.65; }
+.info-list { padding-top: 1rem; border-top: 1px solid var(--line); gap: .55rem; }
+.share-modal { box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5), 0 0 0 1px var(--line); }
+
+/* ===== Gestão do fiado com a cara do catálogo ===== */
+.fiado { padding-top: 0; }
+.fiado-topo { margin: 0 calc(50% - 50vw) 1rem; padding: .55rem calc(50vw - 50%); background: var(--hero-bg); color: var(--hero-text); border-bottom: 2px solid color-mix(in srgb, var(--hero-accent) 65%, transparent); }
+.fiado-topo .crumb { color: var(--hero-text); }
+.fiado-topo .btn { color: var(--hero-text); border-color: color-mix(in srgb, var(--hero-text) 45%, transparent); }
+.fiado-titulo { margin: .25rem 0 1rem; font-size: 1.9rem; letter-spacing: -0.01em; }
+.fiado-status { font-variant-numeric: tabular-nums; }
+.fiado-card, .fiado-saldo, .fiado-carta, .fiado-linha { box-shadow: var(--shadow-1); }
+.fiado-card { gap: .25rem; padding: .7rem .75rem; }
+.fiado-card span { font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.fiado-card strong, .fiado-saldo strong, .fiado-valor strong, .fiado-total { font-variant-numeric: tabular-nums; }
+.fiado-card strong { font-size: clamp(1rem, 4.6vw, 1.3rem); letter-spacing: -0.02em; }
+.fiado-card-venc { border: 1px solid var(--danger); background: var(--danger-soft); }
+.fiado-card-venc strong, .fiado-card-venc span { color: var(--danger); }
+.fiado-acoes .btn { min-height: 48px; }
+.fiado-busca { border-width: 1.5px; }
+.fiado-linha { gap: .7rem; }
+.fiado-avatar { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font: 700 .85rem var(--font-head); letter-spacing: .02em; }
+.fiado-nome { flex: 1; }
+.fiado-valor strong { font-size: 1.05rem; }
+.fiado-linha-venc { border: 1px solid var(--line); box-shadow: inset 4px 0 0 var(--danger), var(--shadow-1); }
+.fiado-selo-venc { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.fiado-selo-paga, .fiado-selo-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.fiado-saldo { border: 1px solid var(--line); border-left: 4px solid var(--text); }
+.fiado-saldo strong { font-size: 2.1rem; letter-spacing: -0.02em; }
+.fiado-saldo:has(.fiado-selo-venc) { border-left-color: var(--danger); background: var(--danger-soft); }
+.fiado-saldo-ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.fiado-carta { border-left: 4px solid var(--line); }
+.fiado-carta-pag { border-left-color: var(--ok); }
+.fiado-carta:has(.fiado-selo-venc) { border-left-color: var(--danger); }
+.fiado-carta-topo strong { font-variant-numeric: tabular-nums; }
+.fiado-valor { flex-direction: column-reverse; align-items: flex-end; gap: .3rem; }
+.fiado-nome small { font-size: .8rem; line-height: 1.35; }

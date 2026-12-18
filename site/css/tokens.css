@@ -11,7 +11,7 @@
   --hero-bg: #1A3C34; --hero-text: #F3F0E6; --hero-muted: #C9D3CE; --hero-accent: #C99F5E;
   --font-head: "Cormorant Garamond", Georgia, serif;
   --font-body: "Source Sans 3", system-ui, sans-serif;
-  --head-weight: 600; --radius: 6px;
+  --head-weight: 600; --radius: 12px; --head-scale: 1.08;
 }
 [data-brand="techthe"] {
   --bg: #FFF8F2; --surface: #FFFFFF; --text: #1C1410; --muted: #6B5A50;
@@ -20,13 +20,17 @@
   --hero-bg: #1C1410; --hero-text: #FFF8F2; --hero-muted: #E6D5C8; --hero-accent: #FF8A4C;
   --font-head: "Archivo", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
-  --head-weight: 800; --radius: 14px;
+  --head-weight: 800; --radius: 12px; --head-scale: 1;
 }
 [data-brand="home"] {
   --bg: #F6F4F0; --surface: #FFFFFF; --text: #2A2623; --muted: #6A645E;
-  --primary: #2A2623; --on-primary: #FFFFFF; --accent: #2A2623; --on-accent: #FFFFFF;
+  --primary: #2A2623; --on-primary: #FFFFFF; --accent: #B8893B; --on-accent: #1C1410;
   --line: #E2DED8; --shadow: rgba(0, 0, 0, .2);
   --font-head: "Archivo", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
-  --head-weight: 700; --radius: 10px;
+  --head-weight: 700; --radius: 12px; --head-scale: 1;
+  --hero-bg: #2A2623; --hero-text: #F6F4F0; --hero-muted: #CFC9C1; --hero-accent: #D4A24C;
+  --danger: #A32A1E; --danger-soft: #FBEAE7; --ok: #1F6B4F; --ok-soft: #E5F2EC;
 }
+/* Sombras em duas camadas, derivadas da sombra de cada marca */
+[data-brand] { --shadow-soft: color-mix(in srgb, var(--shadow) 40%, transparent); --shadow-1: 0 1px 2px var(--shadow-soft), 0 8px 18px -10px var(--shadow); }
