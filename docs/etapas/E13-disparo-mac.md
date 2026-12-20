@@ -20,6 +20,16 @@ node tools/pacote/pacote.mjs --formatos status # só Status
 ```
 Precisa de Node 18+ e do `playwright-core` (vem com o `playwright-cli`). Se o Chromium esperado não existir, usa outro do cache do Playwright (ou `PLAYWRIGHT_CHROMIUM`).
 
+## Degrau 2: preparar o Status no app do Mac (feito, sem enviar)
+```
+osascript tools/pacote/preparar-status.applescript <arte.png> <legenda.txt>
+```
+Abre Atualizações, a câmera do Status, a galeria, vai direto ao arquivo (Cmd+Shift+G), abre a arte e cola a legenda. **Nunca aperta Enviar**: o Paulo confere e toca. Testado em 20/12/2026 com a arte do P002.
+- Exige Acessibilidade para o app que roda o script. No teste, a chave que valeu foi a do `claude` (Ajustes > Privacidade e Segurança > Acessibilidade); o Terminal não estava na lista. Vale desligar quando não estiver em uso.
+- Usa teclas e cliques reais: a tela fica ocupada por alguns segundos e a webcam acende por instantes ao abrir a câmera.
+- Os cliques da galeria e do campo da legenda são por posição na janela e podem quebrar numa atualização do WhatsApp. O script avisa e para quando um passo falha.
+- Só Status por enquanto. Grupos e o envio sozinho (degrau 3) não foram feitos.
+
 ## Pendente (Paulo)
 - Conferir no WhatsApp Web ou no app do Mac se a aba Status tem o "+" para adicionar foto. Sem isso, o Mac só posta em grupos.
 - Dizer quais grupos entram e, para o teste do degrau 3, qual número ou grupo de teste usar.
