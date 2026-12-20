@@ -31,6 +31,5 @@ Abre Atualizações, a câmera do Status, a galeria, vai direto ao arquivo (Cmd+
 - Só Status por enquanto. Grupos e o envio sozinho (degrau 3) não foram feitos.
 
 ## Pendente (Paulo)
-- Conferir no WhatsApp Web ou no app do Mac se a aba Status tem o "+" para adicionar foto. Sem isso, o Mac só posta em grupos.
 - Dizer quais grupos entram e, para o teste do degrau 3, qual número ou grupo de teste usar.
 - Só 2 itens estão marcados como destaque; o resto do pacote é completado pela ordem do catálogo.
