@@ -66,3 +66,5 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
   Pendente: grupos, escolha do item do dia sem passo manual, envio no horário (degrau 3, só em teste); decidir se a chave `claude` fica ligada.
 - 2026-12-20 · E13: revisão com o Gemini aplicada: `preparar-status.applescript` sem Enter no editor (botão "Abrir" por nome), caminhos relativos e colados, confere o primeiro plano, trava e clipboard restaurada; `pacote.mjs` limpa a pasta do dia e gera `manifest.json`; ficha corrigida (Mac acordado e desbloqueado, grupo de teste não protege o número). Testado de novo com o P002, sem enviar.
   Pendente: grupos (lista de nomes e conferência do título), alternativa sem webcam (`open -a WhatsApp` não testado até o destino), decisão sobre o degrau 3.
+- 2026-12-20 · E13: piloto de grupo: `preparar-grupo.applescript` + leitor `whatsapp-ax.swift` deixam arte e legenda na prévia do MORADA BUSINESS e param no botão de enviar (conferem título da conversa e destino; lista fixa de grupos). Testado até o ponto de envio e fechado sem postar.
+  Pendente: mais grupos depois do piloto, teste de envio real com o Paulo, degrau 3 em espera.

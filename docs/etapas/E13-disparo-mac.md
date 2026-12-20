@@ -10,7 +10,7 @@ Objetivo: reduzir os toques para postar no Status e em grupos, começando pelo M
 
 ## Degraus
 1. **Pacote do dia (pronto):** `tools/pacote/pacote.mjs` gera, com o mesmo código do site, as artes de Status (1080×1920) e Grupo (1080×1350) e as legendas dos destaques, em `pacotes/AAAA-MM-DD/` (fora do git), com `indice.txt` e `manifest.json`. Não toca no WhatsApp.
-2. **Um clique (Status pronto, grupos não):** o script abre o editor do Status no app do WhatsApp para Mac com a arte e a legenda; o Paulo só confere e envia.
+2. **Um clique (Status e o grupo piloto prontos):** o script deixa a arte e a legenda na tela de envio do app do WhatsApp para Mac; o Paulo só confere e clica no botão verde de enviar.
 3. **Automático:** envio no horário, sem intervenção. **Em espera.** Ver "Degrau 3" abaixo.
 
 ## Degrau 1: como usar
@@ -31,17 +31,26 @@ Abre Atualizações, a câmera do Status, a galeria, vai direto ao arquivo (Cmd+
 - Usa teclas e cliques reais: a tela fica ocupada por alguns segundos, e a webcam acende por instantes porque o botão do Status abre a câmera antes da galeria.
 - Os cliques da galeria e do campo da legenda são por posição na janela e podem quebrar numa atualização do WhatsApp. Os nomes de menu e botão estão em português.
 - Avisos do próprio WhatsApp (como "Novidade: Amigos Próximos") podem aparecer sobre a tela; não impediram o teste.
-- Só Status por enquanto. Grupos não foram feitos.
+- Este script é só do Status. Grupos usam o script abaixo.
 
 ### Alternativa à câmera (não resolvida)
 `open -a WhatsApp arquivo.png` abre a imagem direto no app, sem webcam, num editor de envio para conversa. Não se sabe se a lista de destinos dele oferece "Meu status": o teste exigia apertar um botão que pode enviar, e não foi feito. Outras ideias sem teste: revogar a permissão de Câmera do WhatsApp (a galeria talvez continue funcionando), arrastar o arquivo para a aba Atualizações, Cmd+V de imagem. O app não tem extensão de compartilhamento do Finder (só Intents e ServiceExtension).
 
-## Degrau 3 e grupos (em espera)
-- **Grupos:** não precisam da câmera (é uma conversa). Protocolo proposto: lista fixa de nomes exatos de grupos, abrir pelo nome, conferir que o título da conversa aberta é **idêntico** ao alvo antes de colar a arte e a legenda (a imagem entra pelo clipboard), e parar antes de enviar. Risco principal: postar no grupo errado.
+## Grupos: piloto MORADA BUSINESS (feito, sem enviar)
+```
+osascript tools/pacote/preparar-grupo.applescript "MORADA BUSINESS" <arte-grupo.png> <legenda.txt>
+```
+Rodar da raiz do projeto. Busca o grupo (Cmd+F), abre a conversa, cola a arte (a imagem vai pelo clipboard, sem webcam) e a legenda na prévia de envio, e **para**: o Paulo confere e clica no botão verde. Nunca aperta Enviar. Testado em 20/12/2026 com a arte do P002: 21 segundos até o ponto de envio, depois a prévia foi fechada com o X e nada foi postado.
+- **Conferências antes de colar:** o nome precisa estar na lista `gruposPermitidos` do script (hoje só MORADA BUSINESS); o título da conversa aberta precisa ser idêntico ao nome; o destino mostrado na prévia (o chip no canto inferior esquerdo) também. Falhou qualquer uma, o script para com mensagem e não cola mais nada. O grupo fica dentro de uma comunidade ("Igreja Da Morada"), e a linha da lista aparece como "Comunidade, nome"; o script aceita as duas formas.
+- **Leitor de tela em Swift** (`tools/pacote/whatsapp-ax.swift`, compilado sozinho na primeira vez em `~/.cache/vendas-pacote/`; exige as Command Line Tools). Motivo: no meio dos testes o System Events (AppleScript) deixou de enxergar o conteúdo da janela do WhatsApp, e sem ler o título o script não pode garantir o grupo. O leitor Swift lê a árvore de acessibilidade de forma estável. O Swift só lê e aperta a linha da conversa; não envia.
+- Mesma trava e mesma restauração da área de transferência do script do Status. Para adicionar um grupo, acrescente o nome exato à lista `gruposPermitidos`.
+- Fragilidades: o grupo precisa aparecer na busca com esse nome exato; dois grupos com o mesmo nome em comunidades diferentes não seriam distinguidos; o Mac precisa estar acordado e desbloqueado, e a tela fica ocupada por alguns segundos.
+
+## Degrau 3 (em espera)
 - **Envio sozinho às 8h:** o Gemini e eu recomendamos **não** fazer no número principal. Exige Mac acordado e desbloqueado, é frágil a cada atualização do WhatsApp e arrisca o número de vendas por ganho de poucos segundos por dia. Se um dia for feito: número secundário para grupos, intervalo aleatório entre envios, registro diário do que já foi enviado, aviso de falha e plano para quando o número for banido.
 - **Alternativa sem risco:** entregar o pacote pronto no celular de manhã (Fotos ou Telegram) e postar à mão em segundos.
 
 ## Pendente (Paulo)
-- Dizer quais grupos entram.
+- Grupos: só o MORADA BUSINESS entra no piloto. Depois do piloto, dizer quais outros.
 - Decidir se o degrau 3 será tentado e com qual número.
 - Só 2 itens estão marcados como destaque; o resto do pacote é completado pela ordem do catálogo.
