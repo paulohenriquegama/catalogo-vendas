@@ -59,3 +59,5 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
   Pendente (Paulo): decidir sobre o disparo automático (precisa de algo fora do site estático e arrisca o número do WhatsApp), confirmar as dúvidas do plano e a Etapa 7 (Lições); nada commitado.
 - 2026-12-18 · E12, etapa 7 do redesenho (Sonnet 5.5): pronto: lições propostas ao Paulo e 3 regras de gosto gravadas na skill (`gosto-do-paulo.md`), todas com o "sim" dele; `FABRICA.md` atualizado. Só documentos, nenhum código alterado.
   Pendente (Paulo): testar no celular real, decidir o disparo automático e as dúvidas do plano; nada commitado.
+- 2026-12-20 · E13 (Sonnet 5.5): aviso no horário descartado; disparo pelo Mac em degraus (ficha `docs/etapas/E13-disparo-mac.md`). Pronto: `tools/pacote/pacote.mjs` gera artes de Status e Grupo e legendas dos destaques em `pacotes/AAAA-MM-DD/`, com o código do site; testado com os 4 itens de hoje e com `--ids`.
+  Pendente (Paulo): conferir se o WhatsApp Web/Mac tem o "+" na aba Status, listar os grupos e definir número ou grupo de teste; degraus 2 (um clique) e 3 (automático) ainda não feitos. Risco: automação não oficial pode banir o número.
