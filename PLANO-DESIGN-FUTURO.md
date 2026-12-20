@@ -73,7 +73,7 @@ Respondido em 18/12/2026. O Paulo ainda não sabe se alguma novidade será usada
 Pesquisa curta de 18/12/2026, **preliminar e não conclusiva**:
 
 - O site é estático e não roda nada sozinho. Para disparar sem o Paulo tocar, algo precisaria rodar fora dele, em um horário (um serviço agendado). Isso muda a regra "sem servidor" do `CLAUDE.md` e precisa de decisão do Paulo.
-- A documentação oficial do WhatsApp Business tem uma API de grupos (para contas comerciais oficiais, grupos só por convite), mas só achei relato de comunidade de limite de 8 pessoas por grupo, **sem confirmação oficial**. Não achei nada oficial sobre postar no Status por API.
+- A documentação oficial do WhatsApp Business tem uma API de grupos (para contas comerciais oficiais, grupos só por convite), e a própria documentação da Meta lista o limite de 8 participantes por grupo (conferido de novo em 20/12/2026; antes só havia relato de comunidade). Não achei nada oficial sobre postar no Status por API.
 - O WhatsApp diz em sua ajuda que o uso de aplicativos não oficiais e de mensagens automáticas viola os Termos de Serviço e pode suspender ou banir o número.
 - Fontes: [Groups API (Meta)](https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/), [uso responsável do WhatsApp](https://faq.whatsapp.com/361005896189245/), [diretrizes de mensagens](https://www.whatsapp.com/legal/messaging-guidelines?lang=en), [relato de comunidade sobre o limite de 8 pessoas](https://developers.facebook.com/community/threads/1084199161066371/).
 

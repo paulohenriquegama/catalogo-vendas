@@ -25,6 +25,7 @@ const arg = (nome, padrao = '') => {
 };
 const ids = arg('ids').split(',').map(s => s.trim()).filter(Boolean);
 const formatos = arg('formatos', 'status,group').split(',').map(s => s.trim()).filter(Boolean);
+if (!formatos.length || formatos.some(f => !['status', 'group'].includes(f))) { console.error('Erro: --formatos aceita status e group (separados por vírgula).'); process.exit(1); }
 const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso local
 const saida = path.resolve(arg('saida', path.join(ROOT, 'pacotes', hoje)));
 
@@ -127,14 +128,27 @@ async function main() {
     }, { ids, formatos });
 
     fs.mkdirSync(saida, { recursive: true });
+    // Limpa o pacote anterior desta pasta: rodar duas vezes no mesmo dia não pode misturar itens.
+    for (const nome of fs.readdirSync(saida)) {
+      if (/^\d{2}-.+\.(png|txt)$/.test(nome) || nome === 'indice.txt' || nome === 'manifest.json') fs.rmSync(path.join(saida, nome));
+    }
     const indice = [`Pacote do dia ${hoje}`, ''];
+    const manifesto = { data: hoje, gerado_em: new Date().toISOString(), itens: [] };
     itens.forEach((it, n) => {
-      const pref = `${String(n + 1).padStart(2, '0')}-${it.id}-${slug(it.nome)}`;
-      for (const [f, b64] of Object.entries(it.artes)) fs.writeFileSync(path.join(saida, `${pref}-${f === 'group' ? 'grupo' : f}.png`), Buffer.from(b64, 'base64'));
-      fs.writeFileSync(path.join(saida, `${pref}-legenda.txt`), it.legenda + '\n');
+      const pref = `${String(n + 1).padStart(2, '0')}-${it.id}-${slug(it.nome) || 'item'}`;
+      const arquivos = {};
+      for (const [f, b64] of Object.entries(it.artes)) {
+        const nomeArq = `${pref}-${f === 'group' ? 'grupo' : f}.png`;
+        fs.writeFileSync(path.join(saida, nomeArq), Buffer.from(b64, 'base64'));
+        arquivos[f] = nomeArq;
+      }
+      const nomeLeg = `${pref}-legenda.txt`;
+      fs.writeFileSync(path.join(saida, nomeLeg), it.legenda + '\n');
+      manifesto.itens.push({ ordem: n + 1, id: it.id, area: it.area, nome: it.nome, ...arquivos, legenda: nomeLeg });
       indice.push(`${n + 1}. ${it.id} · ${it.nome}`);
     });
     fs.writeFileSync(path.join(saida, 'indice.txt'), indice.join('\n') + '\n');
+    fs.writeFileSync(path.join(saida, 'manifest.json'), JSON.stringify(manifesto, null, 2) + '\n');
     console.log(`${itens.length} itens em ${saida}`);
     itens.forEach((it, n) => console.log(`  ${n + 1}. ${it.id}  ${it.nome}`));
   } finally {
