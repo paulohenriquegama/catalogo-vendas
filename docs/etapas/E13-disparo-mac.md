@@ -36,13 +36,14 @@ Abre Atualizações, a câmera do Status, a galeria, vai direto ao arquivo (Cmd+
 ### Alternativa à câmera (não resolvida)
 `open -a WhatsApp arquivo.png` abre a imagem direto no app, sem webcam, num editor de envio para conversa. Não se sabe se a lista de destinos dele oferece "Meu status": o teste exigia apertar um botão que pode enviar, e não foi feito. Outras ideias sem teste: revogar a permissão de Câmera do WhatsApp (a galeria talvez continue funcionando), arrastar o arquivo para a aba Atualizações, Cmd+V de imagem. O app não tem extensão de compartilhamento do Finder (só Intents e ServiceExtension).
 
-## Grupos: piloto MORADA BUSINESS (feito, sem enviar)
+## Grupos: piloto MORADA BUSINESS (feito e testado com envio real)
 ```
 osascript tools/pacote/preparar-grupo.applescript "MORADA BUSINESS" <arte-grupo.png> <legenda.txt>
 ```
-Rodar da raiz do projeto. Busca o grupo (Cmd+F), abre a conversa, cola a arte (a imagem vai pelo clipboard, sem webcam) e a legenda na prévia de envio, e **para**: o Paulo confere e clica no botão verde. Nunca aperta Enviar. Testado em 20/12/2026 com a arte do P002: 21 segundos até o ponto de envio, depois a prévia foi fechada com o X e nada foi postado.
+Rodar da raiz do projeto. Busca o grupo (Cmd+F), abre a conversa, cola a arte (a imagem vai pelo clipboard, sem webcam) e a legenda na prévia de envio, e **para**: o Paulo confere e clica no botão verde. Nunca aperta Enviar. Testado em 20/12/2026 com a arte do P002 (21 segundos até o ponto de envio, prévia fechada sem postar). **Envio real em 21/12/2026:** o script preparou o P001 em 14 segundos e o Paulo clicou no botão verde; a postagem saiu no grupo com arte, legenda e link corretos.
 - **Conferências antes de colar:** o nome precisa estar na lista `gruposPermitidos` do script (hoje só MORADA BUSINESS); o título da conversa aberta precisa ser idêntico ao nome; o destino mostrado na prévia (o chip no canto inferior esquerdo) também. Falhou qualquer uma, o script para com mensagem e não cola mais nada. O grupo fica dentro de uma comunidade ("Igreja Da Morada"), e a linha da lista aparece como "Comunidade, nome"; o script aceita as duas formas.
 - **Leitor de tela em Swift** (`tools/pacote/whatsapp-ax.swift`, compilado sozinho na primeira vez em `~/.cache/vendas-pacote/`; exige as Command Line Tools). Motivo: no meio dos testes o System Events (AppleScript) deixou de enxergar o conteúdo da janela do WhatsApp, e sem ler o título o script não pode garantir o grupo. O leitor Swift lê a árvore de acessibilidade de forma estável. O Swift só lê e aperta a linha da conversa; não envia.
+- Ajustes feitos no teste real: a linha do grupo ganha o sufixo "N mensagens não lidas" (o leitor ignora); se o chat já estava aberto, o foco fica na busca e o script faz um clique real no campo de mensagem; se o foco não vier, para sem colar.
 - Mesma trava e mesma restauração da área de transferência do script do Status. Para adicionar um grupo, acrescente o nome exato à lista `gruposPermitidos`.
 - Fragilidades: o grupo precisa aparecer na busca com esse nome exato; dois grupos com o mesmo nome em comunidades diferentes não seriam distinguidos; o Mac precisa estar acordado e desbloqueado, e a tela fica ocupada por alguns segundos.
 

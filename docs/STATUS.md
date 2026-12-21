@@ -68,3 +68,5 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
   Pendente: grupos (lista de nomes e conferência do título), alternativa sem webcam (`open -a WhatsApp` não testado até o destino), decisão sobre o degrau 3.
 - 2026-12-20 · E13: piloto de grupo: `preparar-grupo.applescript` + leitor `whatsapp-ax.swift` deixam arte e legenda na prévia do MORADA BUSINESS e param no botão de enviar (conferem título da conversa e destino; lista fixa de grupos). Testado até o ponto de envio e fechado sem postar.
   Pendente: mais grupos depois do piloto, teste de envio real com o Paulo, degrau 3 em espera.
+- 2026-12-21 · E13: envio real testado no MORADA BUSINESS: o script preparou o P001 e o Paulo clicou em enviar; saiu certo. Leitor ajustado para grupo com mensagens não lidas e para foco no campo de mensagem.
+  Pendente: mais grupos, uso diário (pacote + script), degrau 3 em espera.

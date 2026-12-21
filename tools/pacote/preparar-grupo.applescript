@@ -87,9 +87,32 @@ on fluxo(ax, grupo, imgPath, capText)
 	-- 3. Conferência do título da conversa aberta
 	set aberta to my ler(ax, "conversa")
 	if aberta is not grupo then error "A conversa aberta é \"" & aberta & "\", não \"" & grupo & "\". Parei sem colar nada."
-	if (my ler(ax, "focar-compor")) is not "ok" then error "Não achei o campo de mensagem da conversa. Parei sem colar nada."
-	delay 0.4
-	if (my ler(ax, "foco")) is not "Compor mensagem" then error "O campo de mensagem não está com o foco. Parei sem colar nada."
+	set focou to false
+	repeat 6 times
+		if (my ler(ax, "focar-compor")) is "ok" then
+			delay 0.5
+			if (my ler(ax, "foco")) is "Compor mensagem" then
+				set focou to true
+				exit repeat
+			end if
+		end if
+		-- AXFocused não pegou (o chat já estava aberto): clique real no centro do campo de mensagem
+		set centro to my ler(ax, "pos-compor")
+		if centro is not "" then
+			my garantirFoco()
+			set AppleScript's text item delimiters to ","
+			set xy to text items of centro
+			set AppleScript's text item delimiters to ""
+			tell application "System Events" to click at {(item 1 of xy) as integer, (item 2 of xy) as integer}
+			delay 0.6
+			if (my ler(ax, "foco")) is "Compor mensagem" then
+				set focou to true
+				exit repeat
+			end if
+		end if
+		delay 0.8
+	end repeat
+	if not focou then error "O campo de mensagem não pegou o foco. Parei sem colar nada."
 
 	-- 4. Cola a arte (a imagem vai pelo clipboard; colar abre a prévia e não envia)
 	my garantirFoco()

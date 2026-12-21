@@ -8,6 +8,7 @@
 //   foco              descrição do campo focado
 //   abrir <nome>      aperta a linha da lista cujo título é <nome> (ou "Comunidade, <nome>"); imprime ok ou nao
 //   focar-compor      põe o foco no campo "Compor mensagem" da conversa; imprime ok ou nao
+//   pos-compor        centro do campo "Compor mensagem" (x,y), para um clique real
 //   focar-legenda     põe o foco no campo de legenda da prévia; imprime ok ou nao
 //
 // Precisa da permissão de Acessibilidade do app que roda o script (a mesma do osascript).
@@ -31,6 +32,23 @@ func attr(_ e: AXUIElement, _ a: String) -> AnyObject? {
 func limpo(_ s: String) -> String {
     let marcas: Set<Character> = ["\u{200E}", "\u{200F}", "\u{202A}", "\u{202C}"]
     return String(s.filter { !marcas.contains($0) }).trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
+
+// Tira sufixos que o WhatsApp acrescenta à linha ("15 mensagens não lidas", "Silenciada", "Fixada").
+func semSufixos(_ desc: String) -> String {
+    var partes = desc.components(separatedBy: ", ").map { limpo($0) }
+    let sufixo = try! NSRegularExpression(pattern: "^(\\d+ mensagens? não lidas?|Silenciada|Fixada|Marcada como não lida)$")
+    while let ultima = partes.last, partes.count > 1,
+          sufixo.firstMatch(in: ultima, range: NSRange(ultima.startIndex..., in: ultima)) != nil {
+        partes.removeLast()
+    }
+    return partes.joined(separator: ", ")
+}
+
+func casa(_ desc: String, _ nome: String) -> Bool {
+    let base = semSufixos(desc)
+    return base == nome || base.hasSuffix(", " + nome)
 }
 
 func coletar(_ e: AXUIElement, _ depth: Int, _ out: inout [Item]) {
@@ -86,7 +104,7 @@ case "abrir":
     let nome = args.count > 2 ? limpo(args[2]) : ""
     guard !nome.isEmpty else { print("nao"); exit(0) }
     // Linha de conversa = botão (ou grupo/elemento, conforme o momento) cujo título é o nome (ou "Comunidade, nome" para grupos de comunidade).
-    let candidatos = itens.filter { $0.pos.x < 570 && ["AXButton", "AXGroup", "AXGenericElement"].contains($0.role) && ($0.desc == nome || $0.desc.hasSuffix(", " + nome)) }
+    let candidatos = itens.filter { $0.pos.x < 570 && ["AXButton", "AXGroup", "AXGenericElement"].contains($0.role) && casa($0.desc, nome) }
     // Aperta o candidato (e seus pais, de baixo para cima) até a conversa realmente abrir.
     func abriu() -> Bool {
         var novos: [Item] = []
@@ -113,6 +131,14 @@ case "focar-compor":
         print("ok")
     } else {
         print("nao")
+    }
+case "pos-compor":
+    if let c = compor, let sz = attr(c.ref, "AXSize") {
+        var t = CGSize.zero
+        AXValueGetValue(sz as! AXValue, .cgSize, &t)
+        print("\(Int(c.pos.x + t.width / 2)),\(Int(c.pos.y + t.height / 2))")
+    } else {
+        print("")
     }
 case "focar-legenda":
     if let a = areaLegenda,
