@@ -70,3 +70,5 @@ Pendente: E9c (teste com links reais); Paulo responde categoria OLX, contato e p
   Pendente: mais grupos depois do piloto, teste de envio real com o Paulo, degrau 3 em espera.
 - 2026-12-21 · E13: envio real testado no MORADA BUSINESS: o script preparou o P001 e o Paulo clicou em enviar; saiu certo. Leitor ajustado para grupo com mensagens não lidas e para foco no campo de mensagem.
   Pendente: mais grupos, uso diário (pacote + script), degrau 3 em espera.
+- 2026-12-21 · E13: comando único `postar.mjs --grupo "..."`: escolhe o item do dia, deixa a prévia pronta e registra o que foi postado em `pacotes/postados.json` (sem repetir em 7 dias). Testado até a prévia, sem enviar.
+  Pendente: mais grupos, atalho de um clique no Mac, degrau 3 em espera.

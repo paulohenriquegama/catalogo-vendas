@@ -47,6 +47,19 @@ Rodar da raiz do projeto. Busca o grupo (Cmd+F), abre a conversa, cola a arte (a
 - Mesma trava e mesma restauração da área de transferência do script do Status. Para adicionar um grupo, acrescente o nome exato à lista `gruposPermitidos`.
 - Fragilidades: o grupo precisa aparecer na busca com esse nome exato; dois grupos com o mesmo nome em comunidades diferentes não seriam distinguidos; o Mac precisa estar acordado e desbloqueado, e a tela fica ocupada por alguns segundos.
 
+## Comando único: `postar.mjs`
+```
+node tools/pacote/postar.mjs --grupo "MORADA BUSINESS"              # primeiro item do dia ainda não postado no grupo
+node tools/pacote/postar.mjs --grupo "MORADA BUSINESS" --item P002  # item escolhido (--ordem 3 usa a posição no pacote)
+node tools/pacote/postar.mjs --grupo "MORADA BUSINESS" --simular    # só mostra a escolha, não toca no WhatsApp
+node tools/pacote/postar.mjs --grupo "MORADA BUSINESS" --marcar P001  # registra um item como postado, sem rodar nada
+node tools/pacote/postar.mjs --listar                               # histórico
+```
+Gera o pacote do dia se faltar, escolhe o item, chama `preparar-grupo.applescript` e para na prévia: **quem clica em enviar é o Paulo**. No terminal, depois pergunta "Você enviou?" e só registra se a resposta for "s"; fora de um terminal, mostra o comando `--marcar` para registrar depois.
+- **Histórico** em `pacotes/postados.json` (fora do git). Não repete o mesmo item no mesmo grupo dentro de 7 dias (`--dias N` muda a janela, `--repetir` ignora). O registro guarda a hora em que foi feito, não a do envio.
+- Só trabalha com o pacote de **hoje**. Para um item que não está nele, gere antes: `node tools/pacote/pacote.mjs --ids X999`.
+- Testado em 21/12/2026: simulação, escolha com histórico, recusa de repetição e de grupo fora da lista, e uma rodada real até a prévia do L001 (fechada sem enviar). O P001 foi registrado como postado no MORADA BUSINESS.
+
 ## Degrau 3 (em espera)
 - **Envio sozinho às 8h:** o Gemini e eu recomendamos **não** fazer no número principal. Exige Mac acordado e desbloqueado, é frágil a cada atualização do WhatsApp e arrisca o número de vendas por ganho de poucos segundos por dia. Se um dia for feito: número secundário para grupos, intervalo aleatório entre envios, registro diário do que já foi enviado, aviso de falha e plano para quando o número for banido.
 - **Alternativa sem risco:** entregar o pacote pronto no celular de manhã (Fotos ou Telegram) e postar à mão em segundos.
