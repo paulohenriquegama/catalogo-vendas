@@ -64,6 +64,9 @@ function normalizeItems(area, rows) {
       continue;
     }
     const promo = parsePrice(r.preco_promo);
+    const imagem = resolveImage(r.imagem);
+    const extras = String(r.fotos || '').split('|').map(s => resolveImage(s.trim())).filter(Boolean);
+    const imagens = [imagem, ...extras].filter((v, i, arr) => v && arr.indexOf(v) === i);
     out.push({
       ...r,
       area,
@@ -71,7 +74,8 @@ function normalizeItems(area, rows) {
       nome: r[nameKey],
       preco,
       preco_promo: promo !== null && promo < preco ? promo : null,
-      imagem: resolveImage(r.imagem),
+      imagem,
+      imagens,
       destaque: (r.destaque || '').toLowerCase() === 'sim',
       estoque: parseStock(r.estoque),
       ordem: r.ordem !== '' && !isNaN(+r.ordem) ? +r.ordem : Infinity,
@@ -112,10 +116,11 @@ export function saveCachedCatalog(catalog) {
   if (!catalog) return;
   const { fromCache, error, ...data } = catalog;
   // Evita estourar localStorage com data URLs grandes se houver foto recém-enviada; o nome de arquivo já está em imgName.
-  const sanitize = list => list.map(({ _imagemArquivo, ...i }) => ({
-    ...i,
-    imagem: String(i.imagem || '').startsWith('data:') ? (_imagemArquivo ? `img/items/${_imagemArquivo}` : '') : i.imagem,
-  }));
+  const sanitize = list => list.map(({ _imagemArquivo, ...i }) => {
+    const imagem = String(i.imagem || '').startsWith('data:') ? (_imagemArquivo ? `img/items/${_imagemArquivo}` : '') : i.imagem;
+    const extras = String(i.fotos || '').split('|').map(s => resolveImage(s.trim())).filter(Boolean);
+    return { ...i, imagem, imagens: [imagem, ...extras].filter((v, idx, arr) => v && arr.indexOf(v) === idx) };
+  });
   const clean = {
     ...data,
     livros: sanitize(data.livros || []),

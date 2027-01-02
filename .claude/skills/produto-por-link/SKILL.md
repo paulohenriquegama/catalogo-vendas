@@ -31,9 +31,10 @@ Só produtos (marca Tech The). O anúncio de origem é **só referência**. Leia
    python3 tools/kit/make_kit.py <id> <pasta-de-fotos> kits/<id>/dados.json
    ```
    Cria `kits/<id>/01-capa.jpg` ... (no máx. 6, 1200 x 900), `olx.txt` e `site/img/items/<id>.jpg` (maior lado 1200, JPG 82). A primeira foto (ordem alfabética) é capa e foto do site.
-7. **Acrescentar a linha** em `site/data/produtos.csv` com todas as **14 colunas**:
-   `id,ativo,nome,marca_produto,categoria,estado,preco,preco_promo,descricao,variacoes,imagem,destaque,ordem,estoque`
+7. **Acrescentar a linha** em `site/data/produtos.csv` com todas as **15 colunas**:
+   `id,ativo,nome,marca_produto,categoria,estado,preco,preco_promo,descricao,variacoes,imagem,destaque,ordem,estoque,fotos`
    - `imagem=<id>.jpg`
+   - `fotos` = até 3 fotos extras separadas por `|` (opcional, vazio se só capa)
    - `ordem` = maior `ordem` atual + 10
    - `ativo=nao` se sem preço
    - `estoque` = inteiro informado pelo Paulo, ou vazio se sem controle

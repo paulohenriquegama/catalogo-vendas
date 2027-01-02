@@ -166,7 +166,9 @@ function renderItemForm({ item, area, catalog, ui, row, isNew, onSaved }) {
         <small>Com 0, some para o cliente. Com 1, marca última unidade. Vazio: sem controle.</small>
       </fieldset>
       <div class="edit-photo">${!isNew && item?.imagem ? `<img src="${esc(item.imagem)}" alt="">` : ''}</div>
-      <label>${isNew ? 'Foto de capa' : 'Trocar foto'}<input name="foto" type="file" accept="image/*"></label>
+      <label>${isNew ? 'Foto de capa' : 'Trocar foto de capa'}<input name="foto" type="file" accept="image/*"></label>
+      <div class="edit-extras" data-extras></div>
+      <label>Fotos extras (até 3)<input name="fotos_extras" type="file" accept="image/*" multiple></label>
       <label>${area === 'livros' ? 'Título' : 'Nome'}<input name="nome" value="${esc(row[nameKey] || '')}"></label>
       <div class="edit-row">
         <label>Preço cartão (R$)<input name="preco" inputmode="decimal" value="${esc(row.preco || '')}"></label>
@@ -202,12 +204,32 @@ function renderItemForm({ item, area, catalog, ui, row, isNew, onSaved }) {
   const f = form.elements;
   const error = form.querySelector('[data-error]');
   const save = form.querySelector('[data-save]');
+  const extrasBox = form.querySelector('[data-extras]');
   let photo = '';
+  let keepFotos = String(row.fotos || '').split('|').map(s => s.trim()).filter(Boolean).slice(0, 3);
+  const newExtras = []; // [{ dataUrl, b64 }]
+  let extrasChanged = false;
   const fail = msg => { error.textContent = msg; error.hidden = false; error.scrollIntoView({ block: 'nearest' }); };
+  const renderExtras = () => {
+    const items = [
+      ...keepFotos.map((name, i) => ({ src: /^https?:/i.test(name) ? name : `img/items/${name}`, kind: 'keep', i })),
+      ...newExtras.map((e, i) => ({ src: e.dataUrl, kind: 'new', i })),
+    ];
+    extrasBox.innerHTML = items.map(x => `<div class="edit-extra"><img src="${esc(x.src)}" alt="Foto extra"><button type="button" data-rm-kind="${x.kind}" data-rm-idx="${x.i}" aria-label="Remover foto extra">✕</button></div>`).join('');
+  };
+  renderExtras();
 
   form.addEventListener('click', e => {
     const step = e.target.closest('[data-step]');
     if (step) f.estoque.value = Math.max(0, (parseInt(f.estoque.value, 10) || 0) + Number(step.dataset.step));
+    const rm = e.target.closest('[data-rm-kind]');
+    if (rm) {
+      const idx = Number(rm.dataset.rmIdx);
+      if (rm.dataset.rmKind === 'keep') keepFotos.splice(idx, 1);
+      else newExtras.splice(idx, 1);
+      extrasChanged = true;
+      renderExtras();
+    }
     if (e.target.closest('[data-forget]')) { setToken(''); ui.close(); toast('Chave removida deste aparelho.'); }
   });
 
@@ -219,6 +241,28 @@ function renderItemForm({ item, area, catalog, ui, row, isNew, onSaved }) {
         form.querySelector('.edit-photo').innerHTML = `<img src="${photo}" alt="Nova foto">`;
       }
     } catch { fail('Não consegui abrir essa foto. Tente outra, em JPG ou PNG.'); }
+    save.disabled = false;
+  });
+
+  f.fotos_extras.addEventListener('change', async () => {
+    error.hidden = true;
+    const avail = Math.max(0, 3 - (keepFotos.length + newExtras.length));
+    const files = [...(f.fotos_extras.files || [])].slice(0, avail);
+    if (!files.length) {
+      if ((f.fotos_extras.files || []).length) fail('Limite de 3 fotos extras atingido. Remova uma para adicionar outra.');
+      f.fotos_extras.value = '';
+      return;
+    }
+    save.disabled = true;
+    try {
+      for (const file of files) {
+        const dataUrl = await shrinkPhoto(file);
+        newExtras.push({ dataUrl, b64: dataUrl.split(',')[1] });
+        extrasChanged = true;
+      }
+      renderExtras();
+    } catch { fail('Não consegui abrir uma das fotos extras. Tente em JPG ou PNG.'); }
+    f.fotos_extras.value = '';
     save.disabled = false;
   });
 
@@ -255,12 +299,15 @@ function renderItemForm({ item, area, catalog, ui, row, isNew, onSaved }) {
     const changes = isNew
       ? next
       : Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== (row[k] ?? '')));
-    if (!isNew && !Object.keys(changes).length && !photo) return ui.close();
+    if (!isNew && !Object.keys(changes).length && !photo && !extrasChanged) return ui.close();
 
     save.disabled = true; save.textContent = 'Salvando…';
     try {
+      const extraPhotos = newExtras.map(e => e.b64);
       if (isNew) {
-        const created = await createItem(area, next, photo.split(',')[1]);
+        const created = await createItem(area, next, photo.split(',')[1], { extraPhotos });
+        const capa = photo || (created.imagem ? `img/items/${created.imagem}` : '');
+        const extrasList = String(created.fotos || '').split('|').map(s => s.trim()).filter(Boolean).map(n => `img/items/${n}`);
         const newItem = {
           ...created,
           area,
@@ -268,7 +315,8 @@ function renderItemForm({ item, area, catalog, ui, row, isNew, onSaved }) {
           nome: created[nameKey],
           preco: parsePrice(created.preco),
           preco_promo: parsePrice(created.preco_promo),
-          imagem: photo || (created.imagem ? `img/items/${created.imagem}` : ''),
+          imagem: capa,
+          imagens: [capa, ...extrasList].filter(Boolean),
           _imagemArquivo: created.imagem || '',
           destaque: created.destaque === 'sim',
           estoque: created.estoque === '' ? null : Number(created.estoque),
@@ -282,7 +330,16 @@ function renderItemForm({ item, area, catalog, ui, row, isNew, onSaved }) {
         onSaved(newItem);
         toast(`Cadastrado como ${created.id}. Os clientes veem em 1 a 2 minutos.`);
       } else {
-        const saved = await saveItem(area, item.id, changes, photo.split(',')[1]);
+        const saved = await saveItem(area, item.id, changes, photo.split(',')[1], {
+          extraPhotos,
+          keepFotos: extrasChanged ? keepFotos : null,
+        });
+        const capa = photo || item.imagem || '';
+        const fotosStr = saved.fotos !== undefined ? saved.fotos : (row.fotos || '');
+        const extrasDisplay = [
+          ...keepFotos.map(n => (/^https?:/i.test(n) ? n : `img/items/${n}`)),
+          ...newExtras.map(e => e.dataUrl),
+        ];
         Object.assign(item, {
           ...next,
           nome,
@@ -292,6 +349,8 @@ function renderItemForm({ item, area, catalog, ui, row, isNew, onSaved }) {
           preco_promo: parsePrice(next.preco_promo),
           estoque: estoque === '' ? null : Number(estoque),
           ordem: ordem !== '' && !isNaN(+ordem) ? +ordem : Infinity,
+          fotos: fotosStr,
+          imagens: [capa, ...extrasDisplay].filter(Boolean),
           ...(photo ? { imagem: photo } : {}),
         });
         if (saved.imagem) item._imagemArquivo = saved.imagem;

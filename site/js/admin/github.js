@@ -132,19 +132,33 @@ export async function readColumns(area) {
   return parseCSV(records[0] || '')[0]?.map(h => h.trim().toLowerCase()) || [];
 }
 
-/** Grava as alterações (e a foto, se houver) em um único commit, com retry em conflito. */
-export async function saveItem(area, id, changes, photoBase64) {
+/** Grava as alterações (capa e até 3 fotos extras) em um único commit, com retry em conflito. */
+export async function saveItem(area, id, changes, photoBase64, { extraPhotos = [], keepFotos = null } = {}) {
   return withRetry(async () => {
     const head = (await api(`/git/ref/heads/${GITHUB.branch}`)).object.sha;
     const baseTree = (await api(`/git/commits/${head}`)).tree.sha;
     const tree = [];
     const all = { ...changes };
+    const ts = Date.now();
     if (photoBase64) {
-      all.imagem = `${id}-${Date.now()}.jpg`; // nome novo: o celular do cliente não mostra a foto antiga do cache
+      all.imagem = `${id}-${ts}.jpg`; // nome novo: o celular do cliente não mostra a foto antiga do cache
       const blob = await api('/git/blobs', { method: 'POST', body: { content: photoBase64, encoding: 'base64' } });
       tree.push({ path: `site/img/items/${all.imagem}`, mode: '100644', type: 'blob', sha: blob.sha });
     }
-    const csv = updateCSV(await readFile(csvPath(area), head), id, all);
+    const rawCsv = await readFile(csvPath(area), head);
+    const hasFotosCol = parseCSV(splitRecords(rawCsv)[0] || '')[0]?.map(h => h.trim().toLowerCase()).includes('fotos');
+    if (hasFotosCol && (extraPhotos.length || keepFotos !== null)) {
+      const baseFotos = Array.isArray(keepFotos) ? keepFotos.filter(Boolean) : [];
+      const newNames = [];
+      for (let i = 0; i < extraPhotos.length; i++) {
+        const name = `${id}-${ts}-${i + 2}.jpg`;
+        const blob = await api('/git/blobs', { method: 'POST', body: { content: extraPhotos[i], encoding: 'base64' } });
+        tree.push({ path: `site/img/items/${name}`, mode: '100644', type: 'blob', sha: blob.sha });
+        newNames.push(name);
+      }
+      all.fotos = [...baseFotos, ...newNames].slice(0, 3).join('|');
+    }
+    const csv = updateCSV(rawCsv, id, all);
     tree.push({ path: csvPath(area), mode: '100644', type: 'blob', content: csv });
     const newTree = await api('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree } });
     const commit = await api('/git/commits', { method: 'POST', body: { message: `Edita ${id} pelo site`, tree: newTree.sha, parents: [head] } });
@@ -154,8 +168,8 @@ export async function saveItem(area, id, changes, photoBase64) {
   });
 }
 
-/** Cria um novo item no HEAD atual do repositório (ID único, foto opcional) em um único commit. */
-export async function createItem(area, fields, photoBase64) {
+/** Cria um novo item no HEAD atual do repositório (ID único, capa e até 3 fotos extras) em um único commit. */
+export async function createItem(area, fields, photoBase64, { extraPhotos = [] } = {}) {
   const prefix = prefixOf(area);
   return withRetry(async () => {
     const head = (await api(`/git/ref/heads/${GITHUB.branch}`)).object.sha;
@@ -163,11 +177,23 @@ export async function createItem(area, fields, photoBase64) {
     const rawCsv = await readFile(csvPath(area), head);
     const { row: previewRow, id } = appendCSV(rawCsv, prefix, fields);
     const tree = [];
+    const ts = Date.now();
     const finalFields = { ...previewRow };
     if (photoBase64) {
-      finalFields.imagem = `${id}-${Date.now()}.jpg`;
+      finalFields.imagem = `${id}-${ts}.jpg`;
       const blob = await api('/git/blobs', { method: 'POST', body: { content: photoBase64, encoding: 'base64' } });
       tree.push({ path: `site/img/items/${finalFields.imagem}`, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    const hasFotosCol = parseCSV(splitRecords(rawCsv)[0] || '')[0]?.map(h => h.trim().toLowerCase()).includes('fotos');
+    if (hasFotosCol && extraPhotos.length) {
+      const names = [];
+      for (let i = 0; i < extraPhotos.slice(0, 3).length; i++) {
+        const name = `${id}-${ts}-${i + 2}.jpg`;
+        const blob = await api('/git/blobs', { method: 'POST', body: { content: extraPhotos[i], encoding: 'base64' } });
+        tree.push({ path: `site/img/items/${name}`, mode: '100644', type: 'blob', sha: blob.sha });
+        names.push(name);
+      }
+      finalFields.fotos = names.join('|');
     }
     const { csv, row } = appendCSV(rawCsv, prefix, finalFields);
     tree.push({ path: csvPath(area), mode: '100644', type: 'blob', content: csv });

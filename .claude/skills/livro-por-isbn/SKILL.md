@@ -25,8 +25,9 @@ Só livros (marca **Cristão Integral**). Leia `CLAUDE.md` antes de alterar dado
 6. **Imagem de capa:**
    - Salvar em `site/img/items/<id>.jpg` (maior lado até 1200 px, JPG qualidade ~82, proporção vertical de capa).
    - Se o livro já existir e trocar a foto pelo site, prefira `<id>-<timestamp>.jpg` ou remova a foto antiga para não deixar arquivo órfão.
-7. **Gravar em `site/data/livros.csv`** com todas as **14 colunas**:
-   `id,ativo,titulo,autor,editora,categoria,estado,preco,preco_promo,descricao,imagem,destaque,ordem,estoque`
+7. **Gravar em `site/data/livros.csv`** com todas as **15 colunas**:
+   `id,ativo,titulo,autor,editora,categoria,estado,preco,preco_promo,descricao,imagem,destaque,ordem,estoque,fotos`
+   - `fotos` = até 3 fotos extras separadas por `|` (opcional, vazio se só capa)
    - `ordem` = maior `ordem` atual + 10 (para livro novo).
    - `preco` / `preco_promo` no formato `"79,00"`, sem `"R$"`.
    - `estoque` = inteiro informado pelo Paulo, ou vazio se sem controle.

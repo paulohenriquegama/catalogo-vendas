@@ -38,14 +38,23 @@ export function renderDetail(root, { area, id, catalog }) {
     cfg.texto_pagamento && ['Pagamento', esc(cfg.texto_pagamento)],
   ].filter(Boolean);
 
+  const imagens = item.imagens?.length ? item.imagens : (item.imagem ? [item.imagem] : []);
+  const thumbsHTML = imagens.length > 1
+    ? `<ul class="pg-thumbs" role="group" aria-label="Fotos do item">${imagens.map((src, idx) =>
+        `<li><button type="button" class="pg-thumb" data-photo-idx="${idx}" aria-label="Ver foto ${idx + 1} de ${imagens.length}" aria-current="${idx === 0}"><img src="${esc(src)}" alt="" loading="lazy"></button></li>`).join('')}</ul>`
+    : '';
+
   root.innerHTML = `<div class="pg pg-detail-page">
     ${pageTop(area)}
     <article class="pg-detail" data-brand="${a.brand}">
       <a class="pg-crumb" href="${esc(lastList(area))}">← ${esc(a.title)}</a>
       <div class="pg-hero">
-        <div class="pg-stage ratio-stage-${area}">
-          <div class="pg-photo-box">${item.imagem ? `<img class="pg-photo" data-cover src="${esc(item.imagem)}" alt="${esc(item.nome)}" fetchpriority="high">` : `<div class="cover-fallback">${esc(a.title)}</div>`}</div>
-          <img class="vt-logo" src="${a.logo}" alt="${esc(a.alt)}">
+        <div class="pg-media">
+          <div class="pg-stage ratio-stage-${area}">
+            <div class="pg-photo-box">${imagens[0] ? `<img class="pg-photo" data-cover src="${esc(imagens[0])}" alt="${esc(item.nome)}" fetchpriority="high">` : `<div class="cover-fallback">${esc(a.title)}</div>`}</div>
+            <img class="vt-logo" src="${a.logo}" alt="${esc(a.alt)}">
+          </div>
+          ${thumbsHTML}
         </div>
         <div class="pg-info">
           <p class="pg-kicker">${area === 'livros' ? 'Livro' : 'Produto'}${item.categoria ? ' · ' + esc(item.categoria) : ''}</p>
@@ -71,8 +80,17 @@ export function renderDetail(root, { area, id, catalog }) {
     ${pageFooter(cfg)}
   </div>`;
   document.body.classList.add('has-buy');
+  let activePhoto = 0;
   attachCoverFallback(root, area);
-  attachZoom(root.querySelector('.pg-photo-box'));
+  attachZoom(root.querySelector('.pg-photo-box'), { images: imagens, getIndex: () => activePhoto });
+  root.querySelector('.pg-thumbs')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-photo-idx]');
+    if (!b) return;
+    activePhoto = Number(b.dataset.photoIdx);
+    const mainImg = root.querySelector('.pg-photo');
+    if (mainImg && imagens[activePhoto]) mainImg.src = imagens[activePhoto];
+    root.querySelectorAll('.pg-thumb').forEach((btn, idx) => btn.setAttribute('aria-current', String(idx === activePhoto)));
+  });
   root.querySelector('.pg-info').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.art) shareItem(item, area, b.dataset.art, cfg);

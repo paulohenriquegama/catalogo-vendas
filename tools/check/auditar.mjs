@@ -77,8 +77,8 @@ function checkCSV(rel, expectedHead, nameKey) {
   return objs;
 }
 
-const LIVROS_HEAD = ['id', 'ativo', 'titulo', 'autor', 'editora', 'categoria', 'estado', 'preco', 'preco_promo', 'descricao', 'imagem', 'destaque', 'ordem', 'estoque'];
-const PRODUTOS_HEAD = ['id', 'ativo', 'nome', 'marca_produto', 'categoria', 'estado', 'preco', 'preco_promo', 'descricao', 'variacoes', 'imagem', 'destaque', 'ordem', 'estoque'];
+const LIVROS_HEAD = ['id', 'ativo', 'titulo', 'autor', 'editora', 'categoria', 'estado', 'preco', 'preco_promo', 'descricao', 'imagem', 'destaque', 'ordem', 'estoque', 'fotos'];
+const PRODUTOS_HEAD = ['id', 'ativo', 'nome', 'marca_produto', 'categoria', 'estado', 'preco', 'preco_promo', 'descricao', 'variacoes', 'imagem', 'destaque', 'ordem', 'estoque', 'fotos'];
 
 const livros = checkCSV('site/data/livros.csv', LIVROS_HEAD, 'titulo');
 const produtos = checkCSV('site/data/produtos.csv', PRODUTOS_HEAD, 'nome');
