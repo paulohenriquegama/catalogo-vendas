@@ -18,13 +18,15 @@ export function attachCoverFallback(root, area) {
   });
 }
 
-/** Selos de visibilidade e estoque, só no modo vendedor. */
+/** Selos de visibilidade e estoque (Última unidade aparece também para o cliente). */
 export function stockBadge(item) {
-  if (!isSeller()) return '';
   const parts = [];
-  if (item.ativo === false) parts.push('<span class="tag tag-out">Oculto</span>');
-  if (item.estoque === 0) parts.push('<span class="tag tag-out">Esgotado (oculto)</span>');
-  else if (item.estoque !== null && item.estoque !== undefined) parts.push(`<span class="tag">Estoque: ${item.estoque}</span>`);
+  if (item.estoque === 1) parts.push('<span class="tag tag-last">Última unidade</span>');
+  if (isSeller()) {
+    if (item.ativo === false) parts.push('<span class="tag tag-out">Oculto</span>');
+    if (item.estoque === 0) parts.push('<span class="tag tag-out">Esgotado (oculto)</span>');
+    else if (item.estoque !== null && item.estoque !== undefined && item.estoque !== 1) parts.push(`<span class="tag">Estoque: ${item.estoque}</span>`);
+  }
   return parts.join('');
 }
 
@@ -52,7 +54,7 @@ export function renderList(root, { area, params, catalog }) {
   const a = AREAS[area];
   const items = catalog[area];
   const cats = catalog.categorias[area];
-  const state = { q: params.get('q') || '', cat: params.get('cat') || '' };
+  const state = { q: params.get('q') || '', cat: params.get('cat') || '', ord: params.get('ord') || '' };
   rememberList(area, location.hash);
 
   // Sem internet e sem cópia no aparelho: não é "nada encontrado", é "não consegui abrir".
@@ -78,7 +80,16 @@ export function renderList(root, { area, params, catalog }) {
       <div class="pg-search"><label class="sr-only" for="q">Buscar em ${esc(a.title.toLowerCase())}</label>${ICON_SEARCH}
         <input id="q" type="search" placeholder="${area === 'livros' ? 'Buscar título ou autor' : 'Buscar nome ou marca'}" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
-      <p class="pg-count" id="count" role="status" aria-live="polite"></p>
+      <div class="pg-list-bar">
+        <p class="pg-count" id="count" role="status" aria-live="polite"></p>
+        <label class="pg-sort"><span class="sr-only">Ordenar por</span>
+          <select id="sort" aria-label="Ordenar por">
+            <option value=""${state.ord === '' ? ' selected' : ''}>Destaques</option>
+            <option value="menor"${state.ord === 'menor' ? ' selected' : ''}>Menor preço</option>
+            <option value="maior"${state.ord === 'maior' ? ' selected' : ''}>Maior preço</option>
+          </select>
+        </label>
+      </div>
       ${isSeller() ? `<div class="seller-list-acts"><button type="button" class="btn btn-primary" id="new-item">+ Novo ${area === 'livros' ? 'livro' : 'produto'}</button><button type="button" class="btn btn-secondary send-list" id="send-list" hidden></button></div>` : '<button type="button" class="btn btn-primary btn-block send-list" id="send-list" hidden></button>'}
       <div class="pg-grid" id="grid"></div>
       <div class="pg-empty" id="empty" hidden>
@@ -107,6 +118,7 @@ export function renderList(root, { area, params, catalog }) {
     const p = new URLSearchParams();
     if (state.q) p.set('q', state.q);
     if (state.cat) p.set('cat', state.cat);
+    if (state.ord) p.set('ord', state.ord);
     const qs = p.toString();
     const url = `#/${area}${qs ? '?' + qs : ''}`;
     if (url !== location.hash) history[push ? 'pushState' : 'replaceState'](null, '', url);
@@ -123,6 +135,9 @@ export function renderList(root, { area, params, catalog }) {
     const list = items.filter(i =>
       (!state.cat || i.categoria === state.cat) &&
       (!q || norm([i.nome, i.autor, i.marca_produto, i.categoria].join(' ')).includes(q)));
+    const effPrice = i => i.preco_promo || i.preco;
+    if (state.ord === 'menor') list.sort((x, y) => effPrice(x) - effPrice(y));
+    else if (state.ord === 'maior') list.sort((x, y) => effPrice(y) - effPrice(x));
     grid.innerHTML = seller
       ? list.map(i => `<div class="card-wrap">${cardHTML(i)}${i.ativo === false || i.estoque === 0 ? '' : `<button type="button" class="card-share" data-share-id="${esc(i.id)}" aria-label="Gerar arte de ${esc(i.nome)}" title="Gerar arte para o WhatsApp">${ART_ICON}</button>`}</div>`).join('')
       : list.map(cardHTML).join('');
@@ -141,6 +156,7 @@ export function renderList(root, { area, params, catalog }) {
     const b = e.target.closest('.chip'); if (!b) return;
     state.cat = b.dataset.cat; syncURL(true); draw();
   });
-  $('#clear').addEventListener('click', () => { state.q = ''; state.cat = ''; $('#q').value = ''; syncURL(true); draw(); });
+  $('#sort').addEventListener('change', e => { state.ord = e.target.value; syncURL(false); draw(); });
+  $('#clear').addEventListener('click', () => { state.q = ''; state.cat = ''; state.ord = ''; $('#q').value = ''; $('#sort').value = ''; syncURL(true); draw(); });
   draw();
 }

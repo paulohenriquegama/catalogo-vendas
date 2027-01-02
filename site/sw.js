@@ -2,7 +2,7 @@
 // Pré-carrega o casco público (HTML, CSS, fontes, logos, ícones e o grafo estático de JS).
 // Módulos pesados da gestão (fiado/ e system/today.js) entram no cache sob demanda.
 // Os CSVs em /data/ não passam pelo cache: sempre vão à rede (o cache dos dados fica no localStorage).
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const CACHE_NAME = `catalogo-${CACHE_VERSION}`;
 const NETWORK_TIMEOUT_MS = 2500;
 const SHELL = [
@@ -30,6 +30,7 @@ const SHELL = [
   'img/brand/tt-simbolo.webp',
   'js/app.js',
   'js/backguard.js',
+  'js/bag.js',
   'js/config.js',
   'js/data.js',
   'js/layout.js',

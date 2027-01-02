@@ -78,11 +78,23 @@
 /* Barra de compra: fixa embaixo no celular, cartão na coluna em tela larga */
 /* Espaço no fim da página para a barra de compra fixa não cobrir o rodapé. */
 body.has-buy { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
-.pg-buy { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--folha); border-top: 1px solid var(--hairline); box-shadow: 0 -10px 24px -18px rgba(0,0,0,.5); }
-.pg-buy-price { min-width: 0; }
+.pg-buy { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--folha); border-top: 1px solid var(--hairline); box-shadow: 0 -10px 24px -18px rgba(0,0,0,.5); }
+.pg-buy-price { min-width: 0; flex: 1 1 auto; }
 .pg-buy .price { margin: 0; }
 .pg-buy .price-now { font: 700 1.5rem/1.1 var(--font-ui); }
 .pg-buy .vt-want { flex: none; }
+.pg-buy-acts { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; }
+.pg-add-bag { min-height: 44px; padding: 0 12px; white-space: nowrap; font-size: .875rem; }
+@media (max-width: 440px) {
+  .pg-buy { flex-direction: column; align-items: stretch; gap: 8px; }
+  .pg-buy-acts { display: grid; grid-template-columns: 1fr auto; }
+  .pg-buy .vt-want { justify-content: center; }
+  body.has-buy { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+  body.has-buy .bag-fab, body.has-buy .toast { bottom: calc(134px + env(safe-area-inset-bottom)); }
+}
+.pg-list-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 8px; }
+.pg-list-bar .pg-count { margin: 0; }
+.pg-sort select { min-height: 40px; padding: 0 10px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--folha); color: var(--ink); font: 600 .8125rem var(--font-ui); }
 .pg-detail .vt-want { background: var(--primary); }
 
 /* Cartão de informações */
@@ -127,6 +139,7 @@ body.has-buy { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   .pg-stage { border-radius: 20px; padding-top: 52px; }
   .pg-info { padding: 4px 0 8px; }
   .pg-buy { position: static; flex-direction: column; align-items: stretch; gap: 12px; margin: 8px 0; padding: 16px; border: 1px solid var(--hairline); border-radius: 16px; box-shadow: var(--shadow-card); }
+  .pg-buy-acts { flex-direction: column; align-items: stretch; }
   .pg-buy .vt-want { width: 100%; }
   .pg-detail-page .vt-shelf { width: min(100% - 48px, 1132px); margin: 32px auto 0; border-radius: 16px; }
 }

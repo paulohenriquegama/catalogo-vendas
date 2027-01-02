@@ -11,6 +11,7 @@ import { checkSellerParam, renderSellerBadge, isSeller } from './seller.js';
 import { isAdmin } from './fiado/access.js';
 import { renderSystemNav, removeSystemNav } from './system/nav.js';
 import { renderPageLoading } from './views/page.js';
+import { syncBagFab } from './bag.js';
 
 let catalog = null;
 let adminSeq = 0;
@@ -33,6 +34,7 @@ function route() {
   isAdmin(); // sem o selo do vendedor, tranca a gestão
   document.body.classList.remove('has-buy'); // a barra de compra só existe na página do item
   document.body.dataset.area = area === 'admin' ? 'admin' : '';
+  syncBagFab(catalog?.config || {}, { hidden: area === 'admin' || !catalog });
   if (area === 'admin') { routeAdmin(root); return; }
   removeSystemNav();
   adminSeq++; // sair da gestão enquanto ela ainda carrega: a tela da gestão não pode aparecer depois por cima
@@ -48,7 +50,7 @@ function route() {
     // Título da aba e do histórico. Rotas de gestão (fiado) devem usar título genérico, nunca nome de cliente.
     const found = id && view[area].find(i => i.id === id);
     document.title = `${found ? found.nome : AREAS[area].title} · ${BASE_TITLE}`;
-    if (id) renderDetail(root, { area, id, catalog: view });
+    if (id) renderDetail(root, { area, id, catalog: view, fullCatalog: catalog });
     else renderList(root, { area, params, catalog: view });
   } else {
     document.title = BASE_TITLE;
