@@ -15,7 +15,7 @@ Leia isto antes de qualquer etapa. Este arquivo é curto de propósito.
 
 ## Arquitetura (resumo; detalhes em `docs/ESPECIFICACAO.md`)
 - Site estático em `site/`, publicado pelo GitHub Pages.
-- Dados vêm de uma Planilha Google publicada como CSV; o site guarda cópia em cache local.
+- Dados ficam nos CSVs em `site/data/` (`livros.csv`, `produtos.csv`, `config.csv`) versionados no GitHub; o site guarda cópia em cache local (`localStorage`).
 - Duas marcas, um só código: o tema é trocado por `data-brand="ci"` (Cristão Integral) ou `data-brand="techthe"` (Tech The) no `<body>`, usando variáveis CSS definidas em `site/css/tokens.css`.
 - Rotas por hash: `#/`, `#/livros`, `#/produtos`, `#/livros/<id>`, `#/produtos/<id>`.
 
