@@ -27,7 +27,7 @@ export function renderDetail(root, { area, id, catalog }) {
   const cfg = catalog.config;
   const mesmos = catalog[area].filter(i => i.id !== id && i.categoria === item.categoria);
   const outros = catalog[area].filter(i => i.id !== id && i.categoria !== item.categoria);
-  const veja = [...mesmos, ...outros].filter(i => i.estoque !== 0).slice(0, 8);
+  const veja = [...mesmos, ...outros].filter(i => i.ativo !== false && i.estoque !== 0).slice(0, 8);
   const by = item.autor ? esc(item.autor) + (item.editora ? ' · ' + esc(item.editora) : '') : esc(item.marca_produto || '');
   const nota = estadoNota(item.estado);
   const tags = `${nota ? `<span class="tag">${esc(nota)}</span>` : ''}${stockBadge(item)}`;
@@ -61,9 +61,9 @@ export function renderDetail(root, { area, id, catalog }) {
           ${fatos.length ? `<dl class="pg-facts">${fatos.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
           <button type="button" class="pg-share" data-referral>${SHARE_ICON} Indicar a um amigo</button>
           ${seller ? `<details class="pg-seller" open id="seller-actions"><summary>Ferramentas do vendedor <span>só você vê</span></summary><div class="pg-seller-grid">
-            ${item.estoque !== 0 ? `<button type="button" class="btn btn-primary btn-block" data-art="status">${ART_ICON} Postar no Status</button><button type="button" class="btn btn-secondary" data-art="group">${ART_ICON} Enviar para grupo</button>` : ''}
+            ${item.ativo !== false && item.estoque !== 0 ? `<button type="button" class="btn btn-primary btn-block" data-art="status">${ART_ICON} Postar no Status</button><button type="button" class="btn btn-secondary" data-art="group">${ART_ICON} Enviar para grupo</button>` : ''}
             <button type="button" class="btn btn-secondary" data-edit>Editar item e estoque</button>
-            ${isAdmin() ? '<button type="button" class="btn btn-secondary" data-fiado>Vender fiado</button>' : ''}</div></details>` : ''}
+            ${isAdmin() && item.ativo !== false ? '<button type="button" class="btn btn-secondary" data-fiado>Vender fiado</button>' : ''}</div></details>` : ''}
         </div>
       </div>
     </article>

@@ -55,7 +55,7 @@ export function buildListMessage(items, area, { cat = '', q = '' } = {}, config 
   if (q) p.set('q', q);
   if (cat) p.set('cat', cat);
   const qs = p.toString();
-  const available = items.filter(i => i.estoque !== 0);
+  const available = items.filter(i => i.ativo !== false && i.estoque !== 0);
   const extra = available.length - MAX_LIST;
   const title = cat || (area === 'livros' ? 'Livros' : 'Produtos');
   return compose([

@@ -1,9 +1,9 @@
-// Tela de edição do vendedor: foto, nome, preços, categoria, estoque e descrição.
+// Tela de cadastro e edição do vendedor: campos rápidos no topo e opções avançadas recolhidas.
 import { esc } from '../util.js';
-import { parsePrice, categoriasDe } from '../data.js';
+import { parsePrice, categoriasDe, sortItems, saveCachedCatalog } from '../data.js';
 import { toast } from '../share/share.js';
 import { backGuard } from '../backguard.js';
-import { getToken, setToken, readRow, saveItem, explainError } from './github.js';
+import { getToken, setToken, readRow, saveItem, createItem, explainError } from './github.js';
 
 const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new';
 
@@ -18,7 +18,7 @@ export function readPrice(v) {
 const writePrice = n => n === '' ? '' : n.toFixed(2).replace('.', ',');
 
 /** Reduz a foto para no máximo 1200 px em JPEG. */
-async function shrinkPhoto(file) {
+export async function shrinkPhoto(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -53,7 +53,7 @@ export function openDialog(title, { guard = false } = {}) {
   let dirty = false, closing = null;
   const bg = backGuard(() => requestClose());
   const start = location.hash;
-  const hc = () => { if (location.hash !== start) bg.abandon(); close(); }; // hashchange sem troca de endereço (bloqueio por inatividade): fecha e devolve o histórico
+  const hc = () => { if (location.hash !== start) bg.abandon(); close(); };
   function close() {
     if (closing) return closing;
     window.removeEventListener('hashchange', hc);
@@ -63,7 +63,7 @@ export function openDialog(title, { guard = false } = {}) {
   function ask() {
     const aberto = dlg.querySelector('.dlg-ask');
     if (aberto) { aberto.querySelector('[data-keep]')?.focus(); return; }
-    const prev = document.activeElement; // para devolver o foco quando a pessoa continuar editando
+    const prev = document.activeElement;
     const box = document.createElement('div');
     box.className = 'dlg-ask';
     box.setAttribute('role', 'alertdialog');
@@ -72,7 +72,7 @@ export function openDialog(title, { guard = false } = {}) {
       <p>Se sair agora, o que você preencheu se perde.</p>
       <button type="button" class="btn btn-primary btn-block" data-keep>Continuar editando</button>
       <button type="button" class="btn btn-secondary btn-block" data-drop>Descartar</button></div>`;
-    dlg.querySelector('.share-head').after(box); // logo abaixo do título: fica à vista mesmo com a janela rolada
+    dlg.querySelector('.share-head').after(box);
     const body = dlg.querySelector('.edit-body');
     body.inert = true;
     box.querySelector('[data-keep]').addEventListener('click', () => {
@@ -92,8 +92,6 @@ export function openDialog(title, { guard = false } = {}) {
   dlg.addEventListener('click', e => { if (e.target.closest('.edit-body button[type="button"]')) touch(); });
   dlg.querySelector('[data-close]').addEventListener('click', requestClose);
   dlg.addEventListener('cancel', e => { e.preventDefault(); requestClose(); });
-  // O Chrome fecha a janela sem deixar cancelar quando o Esc ou o Voltar vêm duas vezes seguidas, sem toque no meio.
-  // Se algo foi digitado, reabre e pergunta; senão, limpa tudo (histórico, escuta e a janela esquecida no HTML).
   dlg.addEventListener('close', () => {
     if (closing || !dlg.isConnected) return;
     if (guard && dirty) { dlg.showModal(); bg.rearm(); ask(); } else close();
@@ -122,124 +120,218 @@ function showTokenForm(ui, message, next) {
   body.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
     setToken(e.target.token.value.trim());
-    ui.clean(); // a chave já foi guardada: não é texto a perder
+    ui.clean();
     next();
   });
 }
 
-/** Abre a edição de um item. onSaved() é chamado depois de gravar, para redesenhar a tela. */
+function emptyRow(area) {
+  const base = {
+    ativo: 'sim',
+    categoria: '',
+    estado: 'novo',
+    preco: '',
+    preco_promo: '',
+    descricao: '',
+    imagem: '',
+    destaque: '',
+    ordem: '',
+    estoque: '',
+  };
+  return area === 'livros'
+    ? { ...base, titulo: '', autor: '', editora: '' }
+    : { ...base, nome: '', marca_produto: '', variacoes: '' };
+}
+
+function renderItemForm({ item, area, catalog, ui, row, isNew, onSaved }) {
+  ui.clean();
+  const nameKey = area === 'livros' ? 'titulo' : 'nome';
+  const cats = categoriasDe(catalog[area]);
+  const estadoVal = (row.estado || 'novo').toLowerCase();
+  const extraFields = area === 'livros'
+    ? `<label>Autor<input name="autor" value="${esc(row.autor || '')}"></label>
+       <label>Editora<input name="editora" value="${esc(row.editora || '')}"></label>`
+    : `<label>Marca<input name="marca_produto" value="${esc(row.marca_produto || '')}"></label>
+       <label>Variações (opcional)<input name="variacoes" value="${esc(row.variacoes || '')}" placeholder="Ex.: Preto, Branco"></label>`;
+
+  ui.body.innerHTML = `
+    <form class="edit-form" novalidate>
+      <fieldset class="stock">
+        <legend>Estoque</legend>
+        <div class="stepper">
+          <button type="button" class="btn btn-secondary" data-step="-1" aria-label="Diminuir estoque">−</button>
+          <input name="estoque" inputmode="numeric" value="${esc(row.estoque || '')}" placeholder="sem controle" aria-label="Quantidade em estoque">
+          <button type="button" class="btn btn-secondary" data-step="1" aria-label="Aumentar estoque">+</button>
+        </div>
+        <small>Com 0, some para o cliente. Com 1, marca última unidade. Vazio: sem controle.</small>
+      </fieldset>
+      <div class="edit-photo">${!isNew && item?.imagem ? `<img src="${esc(item.imagem)}" alt="">` : ''}</div>
+      <label>${isNew ? 'Foto de capa' : 'Trocar foto'}<input name="foto" type="file" accept="image/*"></label>
+      <label>${area === 'livros' ? 'Título' : 'Nome'}<input name="nome" value="${esc(row[nameKey] || '')}"></label>
+      <div class="edit-row">
+        <label>Preço cartão (R$)<input name="preco" inputmode="decimal" value="${esc(row.preco || '')}"></label>
+        <label>Preço no Pix (R$, opcional)<input name="preco_promo" inputmode="decimal" value="${esc(row.preco_promo || '')}"></label>
+      </div>
+      <label>Categoria<input name="categoria" list="edit-cats" value="${esc(row.categoria || '')}"></label>
+      <datalist id="edit-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      <label>Descrição<textarea name="descricao" rows="5">${esc(row.descricao || '')}</textarea></label>
+      <details class="edit-more"${isNew ? ' open' : ''}>
+        <summary>Mais opções</summary>
+        <div class="edit-more-body">
+          <div class="edit-checks">
+            <label class="edit-check"><input type="checkbox" name="ativo"${(row.ativo || 'sim').toLowerCase() === 'sim' ? ' checked' : ''}><span>Visível para clientes</span></label>
+            <label class="edit-check"><input type="checkbox" name="destaque"${(row.destaque || '').toLowerCase() === 'sim' ? ' checked' : ''}><span>Destaque do dia</span></label>
+          </div>
+          <div class="edit-row">
+            <label>Estado<select name="estado">
+              <option value="novo"${estadoVal === 'novo' ? ' selected' : ''}>Novo</option>
+              <option value="seminovo"${estadoVal === 'seminovo' ? ' selected' : ''}>Seminovo</option>
+              <option value="usado"${estadoVal === 'usado' ? ' selected' : ''}>Usado</option>
+            </select></label>
+            <label>Ordem<input name="ordem" inputmode="numeric" value="${esc(row.ordem || '')}" placeholder="automática"></label>
+          </div>
+          ${extraFields}
+        </div>
+      </details>
+      <button type="button" class="edit-forget" data-forget>Remover a chave deste aparelho</button>
+      <div class="dlg-foot"><p class="notice" data-error role="alert" hidden></p>
+        <button class="btn btn-primary btn-block" data-save>${isNew ? 'Cadastrar item' : 'Salvar'}</button></div>
+    </form>`;
+
+  const form = ui.body.querySelector('form');
+  const f = form.elements;
+  const error = form.querySelector('[data-error]');
+  const save = form.querySelector('[data-save]');
+  let photo = '';
+  const fail = msg => { error.textContent = msg; error.hidden = false; error.scrollIntoView({ block: 'nearest' }); };
+
+  form.addEventListener('click', e => {
+    const step = e.target.closest('[data-step]');
+    if (step) f.estoque.value = Math.max(0, (parseInt(f.estoque.value, 10) || 0) + Number(step.dataset.step));
+    if (e.target.closest('[data-forget]')) { setToken(''); ui.close(); toast('Chave removida deste aparelho.'); }
+  });
+
+  f.foto.addEventListener('change', async () => {
+    photo = ''; error.hidden = true; save.disabled = true;
+    try {
+      if (f.foto.files[0]) {
+        photo = await shrinkPhoto(f.foto.files[0]);
+        form.querySelector('.edit-photo').innerHTML = `<img src="${photo}" alt="Nova foto">`;
+      }
+    } catch { fail('Não consegui abrir essa foto. Tente outra, em JPG ou PNG.'); }
+    save.disabled = false;
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    error.hidden = true;
+    const nome = f.nome.value.trim();
+    const preco = readPrice(f.preco.value);
+    const promo = readPrice(f.preco_promo.value);
+    const estoque = f.estoque.value.trim();
+    const ordem = f.ordem.value.trim();
+    if (!nome) return fail(area === 'livros' ? 'O título não pode ficar vazio.' : 'O nome não pode ficar vazio.');
+    if (!preco) return fail('Confira o preço.');
+    if (promo === null || (promo !== '' && promo >= preco)) return fail('O preço no Pix deve ficar vazio ou ser menor que o preço no cartão.');
+    if (!/^\d*$/.test(estoque)) return fail('Estoque: use um número inteiro ou deixe vazio.');
+    if (!/^\d*$/.test(ordem)) return fail('Ordem: use um número inteiro ou deixe vazio.');
+
+    const next = {
+      [nameKey]: nome,
+      ativo: f.ativo.checked ? 'sim' : 'nao',
+      destaque: f.destaque.checked ? 'sim' : '',
+      estado: f.estado.value,
+      preco: writePrice(preco),
+      preco_promo: writePrice(promo),
+      categoria: f.categoria.value.trim(),
+      estoque,
+      ordem,
+      descricao: f.descricao.value.replace(/\r\n/g, '\n').trim(),
+      ...(area === 'livros'
+        ? { autor: f.autor.value.trim(), editora: f.editora.value.trim() }
+        : { marca_produto: f.marca_produto.value.trim(), variacoes: f.variacoes.value.trim() }),
+    };
+
+    const changes = isNew
+      ? next
+      : Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== (row[k] ?? '')));
+    if (!isNew && !Object.keys(changes).length && !photo) return ui.close();
+
+    save.disabled = true; save.textContent = 'Salvando…';
+    try {
+      if (isNew) {
+        const created = await createItem(area, next, photo.split(',')[1]);
+        const newItem = {
+          ...created,
+          area,
+          ativo: created.ativo === 'sim',
+          nome: created[nameKey],
+          preco: parsePrice(created.preco),
+          preco_promo: parsePrice(created.preco_promo),
+          imagem: photo || (created.imagem ? `img/items/${created.imagem}` : ''),
+          _imagemArquivo: created.imagem || '',
+          destaque: created.destaque === 'sim',
+          estoque: created.estoque === '' ? null : Number(created.estoque),
+          ordem: created.ordem !== '' && !isNaN(+created.ordem) ? +created.ordem : Infinity,
+        };
+        catalog[area].push(newItem);
+        sortItems(catalog[area]);
+        catalog.categorias[area] = categoriasDe(catalog[area]);
+        saveCachedCatalog(catalog);
+        ui.close();
+        onSaved(newItem);
+        toast(`Cadastrado como ${created.id}. Os clientes veem em 1 a 2 minutos.`);
+      } else {
+        const saved = await saveItem(area, item.id, changes, photo.split(',')[1]);
+        Object.assign(item, {
+          ...next,
+          nome,
+          ativo: next.ativo === 'sim',
+          destaque: next.destaque === 'sim',
+          preco: parsePrice(next.preco),
+          preco_promo: parsePrice(next.preco_promo),
+          estoque: estoque === '' ? null : Number(estoque),
+          ordem: ordem !== '' && !isNaN(+ordem) ? +ordem : Infinity,
+          ...(photo ? { imagem: photo } : {}),
+        });
+        if (saved.imagem) item._imagemArquivo = saved.imagem;
+        sortItems(catalog[area]);
+        catalog.categorias[area] = categoriasDe(catalog[area]);
+        saveCachedCatalog(catalog);
+        ui.close();
+        onSaved(item);
+        toast('Salvo. Os clientes veem a mudança em 1 a 2 minutos.');
+      }
+    } catch (err) {
+      save.disabled = false; save.textContent = isNew ? 'Cadastrar item' : 'Salvar';
+      fail(explainError(err));
+    }
+  });
+}
+
+/** Abre a edição de um item existente. onSaved() é chamado depois de gravar, para redesenhar a tela. */
 export function openEditor(item, area, catalog, onSaved) {
   const ui = openDialog('Editar item', { guard: true });
-  const nameKey = area === 'livros' ? 'titulo' : 'nome';
-
   async function load() {
     if (!getToken()) return showTokenForm(ui, '', load);
     ui.body.innerHTML = '<p class="muted">Carregando…</p>';
     try {
       const row = await readRow(area, item.id);
-      if (ui.dlg.isConnected) showForm(row);
+      if (ui.dlg.isConnected) renderItemForm({ item, area, catalog, ui, row, isNew: false, onSaved });
     } catch (err) {
       if (err.status === 401 || err.status === 403 || err.status === 404) return showTokenForm(ui, explainError(err), load);
       ui.body.innerHTML = `<p class="notice">${esc(explainError(err))}</p>`;
     }
   }
-
-  function showForm(row) {
-    ui.clean(); // a chave digitada na tela anterior não conta como alteração do item
-    const cats = categoriasDe(catalog[area]);
-    ui.body.innerHTML = `
-      <form class="edit-form" novalidate>
-        <fieldset class="stock">
-          <legend>Estoque</legend>
-          <div class="stepper">
-            <button type="button" class="btn btn-secondary" data-step="-1" aria-label="Diminuir estoque">−</button>
-            <input name="estoque" inputmode="numeric" value="${esc(row.estoque)}" placeholder="sem controle" aria-label="Quantidade em estoque">
-            <button type="button" class="btn btn-secondary" data-step="1" aria-label="Aumentar estoque">+</button>
-          </div>
-          <small>Com 0, o item some para o cliente. Vazio: sem controle.</small>
-        </fieldset>
-        <div class="edit-photo">${item.imagem ? `<img src="${esc(item.imagem)}" alt="">` : ''}</div>
-        <label>Trocar foto<input name="foto" type="file" accept="image/*"></label>
-        <label>Nome<input name="nome" value="${esc(row[nameKey])}"></label>
-        <div class="edit-row">
-          <label>Preço (R$)<input name="preco" inputmode="decimal" value="${esc(row.preco)}"></label>
-          <label>Preço no Pix (R$, opcional)<input name="preco_promo" inputmode="decimal" value="${esc(row.preco_promo)}"></label>
-        </div>
-        <label>Categoria<input name="categoria" list="edit-cats" value="${esc(row.categoria)}"></label>
-        <datalist id="edit-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
-        <label>Descrição<textarea name="descricao" rows="6">${esc(row.descricao)}</textarea></label>
-        <button type="button" class="edit-forget" data-forget>Remover a chave deste aparelho</button>
-        <div class="dlg-foot"><p class="notice" data-error role="alert" hidden></p>
-          <button class="btn btn-primary btn-block" data-save>Salvar</button></div>
-      </form>`;
-    const form = ui.body.querySelector('form');
-    const f = form.elements;
-    const error = form.querySelector('[data-error]');
-    const save = form.querySelector('[data-save]');
-    let photo = '';
-    const fail = msg => { error.textContent = msg; error.hidden = false; error.scrollIntoView({ block: 'nearest' }); };
-
-    form.addEventListener('click', e => {
-      const step = e.target.closest('[data-step]');
-      if (step) f.estoque.value = Math.max(0, (parseInt(f.estoque.value, 10) || 0) + Number(step.dataset.step));
-      if (e.target.closest('[data-forget]')) { setToken(''); ui.close(); toast('Chave removida deste aparelho.'); }
-    });
-
-    f.foto.addEventListener('change', async () => {
-      photo = ''; error.hidden = true; save.disabled = true;
-      try {
-        if (f.foto.files[0]) {
-          photo = await shrinkPhoto(f.foto.files[0]);
-          form.querySelector('.edit-photo').innerHTML = `<img src="${photo}" alt="Nova foto">`;
-        }
-      } catch { fail('Não consegui abrir essa foto. Tente outra, em JPG ou PNG.'); }
-      save.disabled = false;
-    });
-
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      error.hidden = true;
-      const nome = f.nome.value.trim();
-      const preco = readPrice(f.preco.value);
-      const promo = readPrice(f.preco_promo.value);
-      const estoque = f.estoque.value.trim();
-      if (!nome) return fail('O nome não pode ficar vazio.');
-      if (!preco) return fail('Confira o preço.');
-      if (promo === null || (promo !== '' && promo >= preco)) return fail('O preço no Pix deve ficar vazio ou ser menor que o preço.');
-      if (!/^\d*$/.test(estoque)) return fail('Estoque: use um número inteiro ou deixe vazio.');
-
-      const next = {
-        [nameKey]: nome,
-        preco: writePrice(preco),
-        preco_promo: writePrice(promo),
-        categoria: f.categoria.value.trim(),
-        estoque,
-        descricao: f.descricao.value.replace(/\r\n/g, '\n').trim(),
-      };
-      // Só grava o que mudou.
-      const changes = Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== (row[k] ?? '')));
-      if (!Object.keys(changes).length && !photo) return ui.close();
-
-      save.disabled = true; save.textContent = 'Salvando…';
-      try {
-        await saveItem(area, item.id, changes, photo.split(',')[1]);
-        Object.assign(item, {
-          nome, preco: parsePrice(next.preco), preco_promo: parsePrice(next.preco_promo),
-          categoria: next.categoria, descricao: next.descricao,
-          estoque: estoque === '' ? null : Number(estoque),
-          ...(photo ? { imagem: photo } : {}),
-        });
-        if (item[nameKey] !== undefined) item[nameKey] = nome;
-        catalog.categorias[area] = categoriasDe(catalog[area]);
-        ui.close();
-        onSaved();
-        toast('Salvo. Os clientes veem a mudança em 1 a 2 minutos.');
-      } catch (err) {
-        save.disabled = false; save.textContent = 'Salvar';
-        fail(explainError(err));
-      }
-    });
-  }
-
   load();
+}
+
+/** Abre o cadastro de um novo livro ou produto direto pelo celular. */
+export function openNewItem(area, catalog, onSaved) {
+  const ui = openDialog(area === 'livros' ? 'Novo livro' : 'Novo produto', { guard: true });
+  function start() {
+    if (!getToken()) return showTokenForm(ui, '', start);
+    renderItemForm({ item: null, area, catalog, ui, row: emptyRow(area), isNew: true, onSaved });
+  }
+  start();
 }

@@ -47,14 +47,17 @@ function parseStock(v) {
 
 function resolveImage(v) {
   if (!v) return '';
-  return /^https?:/i.test(v) ? v : `img/items/${v}`;
+  return /^https?:|^data:/i.test(v) ? v : `img/items/${v}`;
+}
+
+export function sortItems(items) {
+  return items.sort((a, b) => (b.destaque - a.destaque) || ((a.ordem ?? Infinity) - (b.ordem ?? Infinity)) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
 function normalizeItems(area, rows) {
   const nameKey = area === 'livros' ? 'titulo' : 'nome';
   const out = [];
   for (const r of rows) {
-    if ((r.ativo || '').toLowerCase() !== 'sim') continue;
     const preco = parsePrice(r.preco);
     if (!r.id || !r[nameKey] || preco === null) {
       console.warn(`[catálogo] linha descartada em "${area}" (faltam id, ${nameKey} ou preço):`, r.id || r[nameKey] || r);
@@ -64,6 +67,7 @@ function normalizeItems(area, rows) {
     out.push({
       ...r,
       area,
+      ativo: (r.ativo || '').toLowerCase() === 'sim',
       nome: r[nameKey],
       preco,
       preco_promo: promo !== null && promo < preco ? promo : null,
@@ -73,7 +77,7 @@ function normalizeItems(area, rows) {
       ordem: r.ordem !== '' && !isNaN(+r.ordem) ? +r.ordem : Infinity,
     });
   }
-  return out.sort((a, b) => (b.destaque - a.destaque) || (a.ordem - b.ordem) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  return sortItems(out);
 }
 
 export const categoriasDe = items => [...new Set(items.map(i => i.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -102,6 +106,25 @@ function readCache() {
 function writeCache(data) {
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), data })); } catch { /* cache cheio ou bloqueado */ }
 }
+
+/** Atualiza o cache local após salvar/criar pelo modo vendedor (evita voltar ao estado antigo durante o deploy). */
+export function saveCachedCatalog(catalog) {
+  if (!catalog) return;
+  const { fromCache, error, ...data } = catalog;
+  // Evita estourar localStorage com data URLs grandes se houver foto recém-enviada; o nome de arquivo já está em imgName.
+  const sanitize = list => list.map(({ _imagemArquivo, ...i }) => ({
+    ...i,
+    imagem: String(i.imagem || '').startsWith('data:') ? (_imagemArquivo ? `img/items/${_imagemArquivo}` : '') : i.imagem,
+  }));
+  const clean = {
+    ...data,
+    livros: sanitize(data.livros || []),
+    produtos: sanitize(data.produtos || []),
+  };
+  writeCache(clean);
+  if (current) current = { ...catalog, fromCache: false };
+}
+
 const emptyCatalog = () => ({ livros: [], produtos: [], config: { whatsapp: DEFAULT_WHATSAPP }, categorias: { livros: [], produtos: [] } });
 
 /**
@@ -129,10 +152,10 @@ export async function loadCatalog({ onUpdate } = {}) {
   catch (err) { console.warn('[catálogo] falha ao carregar:', err.message); current = { ...emptyCatalog(), fromCache: false, error: err.message }; return current; }
 }
 
-/** Catálogo do cliente: sem os itens com estoque zerado (e sem categorias que ficaram vazias). */
+/** Catálogo do cliente: apenas itens ativos e com estoque diferente de zero (e categorias com itens). */
 export function onlyInStock(catalog) {
-  const livros = catalog.livros.filter(i => i.estoque !== 0);
-  const produtos = catalog.produtos.filter(i => i.estoque !== 0);
+  const livros = catalog.livros.filter(i => i.ativo !== false && i.estoque !== 0);
+  const produtos = catalog.produtos.filter(i => i.ativo !== false && i.estoque !== 0);
   return { ...catalog, livros, produtos, categorias: { livros: categoriasDe(livros), produtos: categoriasDe(produtos) } };
 }
 

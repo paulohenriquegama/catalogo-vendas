@@ -69,6 +69,16 @@ body[data-area="admin"] .sl-strip { display: none; }
 .edit-photo img { max-height: 160px; width: auto; margin-inline: auto; display: block; border-radius: 8px; }
 .edit-steps { padding-left: 1.2rem; display: grid; gap: 6px; }
 .edit-forget { min-height: 44px; border: 0; background: none; color: var(--ink-muted); font: .8125rem var(--font-ui); text-decoration: underline; cursor: pointer; justify-self: start; }
+.edit-more { border: 1px solid var(--hairline); border-radius: 12px; padding: 0 12px; }
+.edit-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 .875rem var(--font-ui); color: var(--ink); }
+.edit-more > summary::marker { content: "+ "; }
+.edit-more[open] > summary::marker { content: "− "; }
+.edit-more-body { display: grid; gap: 12px; padding: 4px 0 14px; }
+.edit-checks { display: grid; gap: 4px; }
+.edit-form label.edit-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.edit-form select { min-height: 44px; padding: 0 10px; border: 1.5px solid var(--hairline); border-radius: 12px; background: var(--paper); color: var(--ink); font: 400 1rem/1.4 var(--font-ui); }
+.seller-list-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.seller-list-acts .btn { flex: 1 1 150px; min-height: 44px; }
 
 /* Janela (DESIGN.md › Janela, Rodapé da janela, Aviso de descarte) */
 .share-modal { width: min(100% - 24px, 520px); max-height: calc(100dvh - 24px); padding: 0 16px 16px; border: 0; border-radius: 20px; background: var(--folha); color: var(--ink); font-family: var(--font-ui); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5), 0 0 0 1px var(--hairline); overflow-y: auto; overscroll-behavior: contain; }

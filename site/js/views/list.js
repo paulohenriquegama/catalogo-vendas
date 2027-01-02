@@ -4,6 +4,7 @@ import { esc, norm, priceHTML, estadoNota, ART_ICON, SHARE_ICON } from '../util.
 import { isSeller } from '../seller.js';
 import { shareItem, shareText } from '../share/share.js';
 import { buildListMessage } from '../share/caption.js';
+import { openNewItem } from '../admin/editor.js';
 import { pageTop, pageFooter, stateBlock, wireRetry, rememberList, ICON_SEARCH } from './page.js';
 
 export function attachCoverFallback(root, area) {
@@ -17,10 +18,14 @@ export function attachCoverFallback(root, area) {
   });
 }
 
-/** Selo de estoque, só no modo vendedor. */
+/** Selos de visibilidade e estoque, só no modo vendedor. */
 export function stockBadge(item) {
-  if (!isSeller() || item.estoque === null || item.estoque === undefined) return '';
-  return item.estoque === 0 ? '<span class="tag tag-out">Esgotado (oculto)</span>' : `<span class="tag">Estoque: ${item.estoque}</span>`;
+  if (!isSeller()) return '';
+  const parts = [];
+  if (item.ativo === false) parts.push('<span class="tag tag-out">Oculto</span>');
+  if (item.estoque === 0) parts.push('<span class="tag tag-out">Esgotado (oculto)</span>');
+  else if (item.estoque !== null && item.estoque !== undefined) parts.push(`<span class="tag">Estoque: ${item.estoque}</span>`);
+  return parts.join('');
 }
 
 export function cardHTML(item) {
@@ -74,7 +79,7 @@ export function renderList(root, { area, params, catalog }) {
         <input id="q" type="search" placeholder="${area === 'livros' ? 'Buscar título ou autor' : 'Buscar nome ou marca'}" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
       <p class="pg-count" id="count" role="status" aria-live="polite"></p>
-      <button type="button" class="btn btn-primary btn-block send-list" id="send-list" hidden></button>
+      ${isSeller() ? `<div class="seller-list-acts"><button type="button" class="btn btn-primary" id="new-item">+ Novo ${area === 'livros' ? 'livro' : 'produto'}</button><button type="button" class="btn btn-secondary send-list" id="send-list" hidden></button></div>` : '<button type="button" class="btn btn-primary btn-block send-list" id="send-list" hidden></button>'}
       <div class="pg-grid" id="grid"></div>
       <div class="pg-empty" id="empty" hidden>
         <p><strong>Nada encontrado para essa busca.</strong></p>
@@ -91,6 +96,7 @@ export function renderList(root, { area, params, catalog }) {
   const send = $('#send-list');
   let shown = [];
   send.addEventListener('click', () => shareText(buildListMessage(shown, area, state, catalog.config)));
+  $('#new-item')?.addEventListener('click', () => openNewItem(area, catalog, () => renderList(root, { area, params, catalog })));
   grid.addEventListener('click', e => {
     const b = e.target.closest('[data-share-id]'); if (!b) return;
     const item = items.find(i => i.id === b.dataset.shareId);
@@ -118,12 +124,12 @@ export function renderList(root, { area, params, catalog }) {
       (!state.cat || i.categoria === state.cat) &&
       (!q || norm([i.nome, i.autor, i.marca_produto, i.categoria].join(' ')).includes(q)));
     grid.innerHTML = seller
-      ? list.map(i => `<div class="card-wrap">${cardHTML(i)}${i.estoque === 0 ? '' : `<button type="button" class="card-share" data-share-id="${esc(i.id)}" aria-label="Gerar arte de ${esc(i.nome)}" title="Gerar arte para o WhatsApp">${ART_ICON}</button>`}</div>`).join('')
+      ? list.map(i => `<div class="card-wrap">${cardHTML(i)}${i.ativo === false || i.estoque === 0 ? '' : `<button type="button" class="card-share" data-share-id="${esc(i.id)}" aria-label="Gerar arte de ${esc(i.nome)}" title="Gerar arte para o WhatsApp">${ART_ICON}</button>`}</div>`).join('')
       : list.map(cardHTML).join('');
     grid.classList.toggle('enter', !grid.dataset.drawn); grid.dataset.drawn = '1'; // escalonado so na 1a pintura
     attachCoverFallback(grid, area);
     shown = list;
-    const available = list.filter(i => i.estoque !== 0).length;
+    const available = list.filter(i => i.ativo !== false && i.estoque !== 0).length;
     send.hidden = !seller || !available;
     send.innerHTML = `${SHARE_ICON} Enviar ${state.cat ? esc(state.cat) : state.q ? 'resultado da busca' : 'lista completa'} (${available})`;
     $('#count').textContent = `${list.length} ${list.length === 1 ? 'item' : 'itens'}${state.cat ? ` em ${state.cat}` : ''}`;

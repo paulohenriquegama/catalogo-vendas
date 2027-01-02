@@ -19,11 +19,13 @@ function interleave(a, b) {
   return out;
 }
 
-/** Destaques do dia: os marcados como destaque; se forem poucos, completa com os próximos da ordem do catálogo. */
+/** Destaques do dia: só itens ativos e com estoque; se poucos forem destaque, completa com os próximos da ordem. */
 export function pickToday(catalog) {
-  const marked = interleave(catalog.produtos.filter(i => i.destaque), catalog.livros.filter(i => i.destaque));
+  const disp = list => list.filter(i => i.ativo !== false && i.estoque !== 0);
+  const prods = disp(catalog.produtos), livs = disp(catalog.livros);
+  const marked = interleave(prods.filter(i => i.destaque), livs.filter(i => i.destaque));
   if (marked.length >= TODAY_MIN) return marked.slice(0, TODAY_MAX);
-  const rest = interleave(catalog.produtos.filter(i => !i.destaque), catalog.livros.filter(i => !i.destaque));
+  const rest = interleave(prods.filter(i => !i.destaque), livs.filter(i => !i.destaque));
   return [...marked, ...rest].slice(0, TODAY_MIN);
 }
 
@@ -167,7 +169,7 @@ export function renderHome(root, catalog) {
     ${topHTML()}
     <div class="vt-results" data-results hidden></div>
     <div class="vt-main" data-main>
-      ${total ? storiesHTML(today, catalog.config) + `<div class="vt-shelves">${shelfHTML('livros', catalog.livros)}${shelfHTML('produtos', catalog.produtos)}</div>` : stateHTML(catalog)}
+      ${total ? storiesHTML(today, catalog.config) + `<div class="vt-shelves">${shelfHTML('livros', catalog.livros.filter(i => i.ativo !== false))}${shelfHTML('produtos', catalog.produtos.filter(i => i.ativo !== false))}</div>` : stateHTML(catalog)}
     </div>
     ${total ? footerHTML(catalog) : ''}
   </div>`;
