@@ -2,7 +2,7 @@
 // Pré-carrega o casco público (HTML, CSS, fontes, logos, ícones e o grafo estático de JS).
 // Módulos pesados da gestão (fiado/ e system/today.js) entram no cache sob demanda.
 // Os CSVs em /data/ não passam pelo cache: sempre vão à rede (o cache dos dados fica no localStorage).
-const CACHE_VERSION = 'v11';
+const CACHE_VERSION = 'v12';
 const CACHE_NAME = `catalogo-${CACHE_VERSION}`;
 const NETWORK_TIMEOUT_MS = 2500;
 const SHELL = [
@@ -98,8 +98,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // inclui api.github.com (fiado e edições): nunca passa pelo cache
 
-  // Planilha (CSV): rede sempre, sem cache.
-  if (url.pathname.includes('/data/') || url.pathname.endsWith('.csv')) return;
+  // Planilha (CSV) e páginas de prévia/redirect (/p/<id>/): rede sempre, sem cache.
+  if (url.pathname.includes('/data/') || url.pathname.endsWith('.csv') || url.pathname.includes('/p/')) return;
 
   const key = cacheKeyFor(req, url);
 

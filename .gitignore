@@ -2,6 +2,7 @@
 .claude/*
 !.claude/skills/
 site/dev/
+site/p/
 kits/
 pacotes/
 __pycache__/

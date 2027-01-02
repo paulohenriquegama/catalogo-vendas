@@ -2,8 +2,8 @@
 import { estadoLabel, priceText } from './util.js';
 
 export function itemUrl(item, config) {
-  const base = (config.url_site || (location.origin + location.pathname)).replace(/#.*$/, '');
-  return `${base}#/${item.area}/${encodeURIComponent(item.id)}`;
+  const base = (config.url_site || (location.origin + location.pathname)).replace(/#.*$/, '').replace(/\/?$/, '/');
+  return `${base}p/${encodeURIComponent(item.id)}/`;
 }
 
 export function buildWhatsAppOrderUrl(item, area, config) {
