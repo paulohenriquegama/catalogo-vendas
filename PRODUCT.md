@@ -81,4 +81,13 @@ Um pequeno ecossistema de vendas do Paulo: o catálogo leva a pessoa do link rec
 
 ## Fora do escopo
 
-Pagamento dentro do site, carrinho de compras, conta de cliente, mais de um vendedor, juros e parcelas no fiado, envio automático de cobrança, envio para outras cidades.
+Pagamento dentro do site, checkout completo, conta de cliente, mais de um vendedor, juros e parcelas no fiado, envio automático de cobrança, envio para outras cidades.
+
+## Decisões de evolução (02/01/2027)
+
+- **Pedir vários itens (lista leve):** aprovado permitir que o cliente monte uma lista de interesses e envie tudo numa única mensagem no WhatsApp (sem pagamento no site e mantendo "Quero este" como ação direta).
+- **Itens inativos (`ativo=nao`):** ao ocultar pelo celular, continuam visíveis apenas no modo vendedor com selo "Oculto" para permitir reativação.
+- **Prévias no WhatsApp:** aprovado script Node puro no GitHub Actions (sem framework nem `npm install`) para gerar `/p/<id>/index.html`, mantendo todos os links `#/...` antigos funcionando.
+- **Estoque "Acabando":** 1 unidade (`estoque === 1`).
+- **Vendas à vista:** nome do cliente opcional (permite venda anônima), tudo salvo no repositório privado `catalogo-fiado` em arquivo separado de `fiado.json`.
+- **Hospedagem:** permanece no GitHub Pages por agora (sem planos de domínio próprio).

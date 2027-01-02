@@ -1,5 +1,6 @@
 // Service worker do Catálogo Paulo Gama.
-// Pré-carrega o casco do site (HTML, CSS, JS, fontes, logos e ícones) para abrir rápido e offline.
+// Pré-carrega o casco público (HTML, CSS, fontes, logos, ícones e o grafo estático de JS).
+// Módulos pesados da gestão (fiado/ e system/today.js) entram no cache sob demanda.
 // Os CSVs em /data/ não passam pelo cache: sempre vão à rede (o cache dos dados fica no localStorage).
 const CACHE_VERSION = 'v10';
 const CACHE_NAME = `catalogo-${CACHE_VERSION}`;
@@ -39,16 +40,10 @@ const SHELL = [
   'js/admin/editor.js',
   'js/admin/github.js',
   'js/fiado/access.js',
-  'js/fiado/export.js',
-  'js/fiado/forms.js',
-  'js/fiado/ledger.js',
-  'js/fiado/money.js',
-  'js/fiado/views.js',
   'js/share/art.js',
   'js/share/caption.js',
   'js/share/share.js',
   'js/system/nav.js',
-  'js/system/today.js',
   'js/views/detail.js',
   'js/views/home.js',
   'js/views/list.js',
@@ -57,24 +52,30 @@ const SHELL = [
 ];
 
 const isStaticMedia = url => /\/(img|fonts)\//.test(url.pathname) || /\.(woff2|png|jpe?g|webp|svg)$/i.test(url.pathname);
+const isImmutableMedia = url => /\.woff2$/i.test(url.pathname) || /\/img\/items\/[^/]+-\d+\.(jpe?g|webp|png)$/i.test(url.pathname);
 
-async function fetchAndCache(req) {
-  const res = await fetch(req);
-  if (res.ok) {
-    const copy = res.clone();
-    caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-  }
+function cacheKeyFor(req, url) {
+  // Evita gravar entradas separadas para navegações com querystring (ex.: ?vendedor=...).
+  if (req.mode === 'navigate' && url.search) return new Request('index.html');
+  return req;
+}
+
+function storeInCache(key, res) {
+  if (!res || !res.ok) return Promise.resolve();
+  const copy = res.clone();
+  return caches.open(CACHE_NAME).then(cache => cache.put(key, copy)).catch(() => {});
+}
+
+async function fetchAndCache(req, key, signal) {
+  const res = await fetch(req, signal ? { signal } : undefined);
+  if (res.ok) await storeInCache(key, res);
   return res;
 }
 
-function fetchWithTimeout(req, ms) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('timeout')), ms);
-    fetchAndCache(req).then(
-      res => { clearTimeout(timer); resolve(res); },
-      err => { clearTimeout(timer); reject(err); }
-    );
-  });
+function fetchWithTimeout(req, key, ms) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => controller?.abort(), ms);
+  return fetchAndCache(req, key, controller?.signal).finally(() => clearTimeout(timer));
 }
 
 self.addEventListener('install', event => {
@@ -100,21 +101,34 @@ self.addEventListener('fetch', event => {
   // Planilha (CSV): rede sempre, sem cache.
   if (url.pathname.includes('/data/') || url.pathname.endsWith('.csv')) return;
 
-  // Fontes, logos e fotos: responde do cache na hora e atualiza em segundo plano.
-  // Fotos trocadas no modo vendedor recebem nome novo com timestamp, evitando imagem antiga presa.
+  const key = cacheKeyFor(req, url);
+
+  // Fontes e fotos versionadas por timestamp: imutáveis, cache primeiro sem revalidar no 4G.
+  if (isImmutableMedia(url)) {
+    event.respondWith(
+      caches.match(key).then(hit => hit || fetchAndCache(req, key))
+    );
+    return;
+  }
+
+  // Logos e fotos sem timestamp: responde do cache na hora e atualiza em segundo plano com waitUntil.
   if (isStaticMedia(url)) {
     event.respondWith(
-      caches.match(req).then(hit => {
-        const net = fetchAndCache(req).catch(() => hit || Response.error());
-        return hit || net;
+      caches.match(key).then(hit => {
+        const net = fetchAndCache(req, key).catch(() => hit || Response.error());
+        if (hit) {
+          event.waitUntil(net);
+          return hit;
+        }
+        return net;
       })
     );
     return;
   }
 
-  // HTML, CSS e JS: rede primeiro com limite curto; em 4G ruim ou offline, cai rápido no cache.
+  // HTML, CSS e JS: rede primeiro com limite curto e AbortController para evitar resposta atrasada/versão mista.
   event.respondWith(
-    fetchWithTimeout(req, NETWORK_TIMEOUT_MS)
-      .catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
+    fetchWithTimeout(req, key, NETWORK_TIMEOUT_MS)
+      .catch(() => caches.match(key).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
   );
 });
