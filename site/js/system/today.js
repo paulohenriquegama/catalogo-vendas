@@ -4,12 +4,20 @@ import { esc, brl } from '../util.js';
 import { fmtMoney } from '../fiado/money.js';
 import { dmy } from '../fiado/forms.js';
 import * as L from '../fiado/ledger.js';
+import * as V from '../vendas/ledger.js';
+import { contarEstoque } from './stock.js';
 import { shareItem } from '../share/share.js';
 import { pickToday } from '../views/home.js';
 import { AREAS } from '../layout.js';
 
 let ouvinte = null;
-const parar = () => { if (ouvinte) window.removeEventListener('fiadochange', ouvinte); ouvinte = null; };
+const parar = () => {
+  if (ouvinte) {
+    window.removeEventListener('fiadochange', ouvinte);
+    window.removeEventListener('vendaschange', ouvinte);
+  }
+  ouvinte = null;
+};
 
 function saudacao(d = new Date()) {
   const h = d.getHours();
@@ -72,6 +80,8 @@ export function renderToday(root, { view = 'hoje', getCatalog = () => null } = {
   if (view === 'divulgar') return renderDivulgar(root, catalog, today);
 
   L.carregar();
+  V.carregar();
+  const est = contarEstoque(catalog);
   root.innerHTML = `<div class="sy" id="sys">
     <header class="sy-head">
       <p class="sy-date">${esc(dataLonga())}</p>
@@ -84,17 +94,37 @@ export function renderToday(root, { view = 'hoje', getCatalog = () => null } = {
         <div class="sy-sec-head"><h2 id="fiado-h">Fiado</h2><a class="sy-link" href="#/admin/fiado">Ver todos</a></div>
         <div data-fiado></div>
       </section>
+      <section class="sy-fiado" aria-labelledby="vendas-h">
+        <div class="sy-sec-head"><h2 id="vendas-h">Vendas à vista</h2><a class="sy-link" href="#/admin/vendas">Abrir</a></div>
+        <div data-vendas></div>
+      </section>
+      <section class="sy-fiado" aria-labelledby="estoque-h">
+        <div class="sy-sec-head"><h2 id="estoque-h">Estoque</h2><a class="sy-link" href="#/admin/estoque">Ajustar</a></div>
+        <div class="sy-money">
+          <p class="sy-num${est.acabando ? ' sy-num-venc' : ''}"><span>Acabando (1)</span><strong>${est.acabando}</strong></p>
+          <p class="sy-num"><span>Esgotados</span><strong>${est.zerado}</strong></p>
+        </div>
+        <p class="sy-calm">${est.semControle} ${est.semControle === 1 ? 'item sem controle de estoque.' : 'itens sem controle de estoque.'}</p>
+      </section>
     </div>
   </div>`;
   const sys = root.querySelector('#sys');
   const pintar = () => {
     if (!sys.isConnected) { parar(); return; }
     const st = L.status();
+    const rvHoje = V.resumoVendas(V.db(), 'hoje');
+    const rvMes = V.resumoVendas(V.db(), 'mes');
     sys.querySelector('[data-sync]').textContent = textoSync(st);
     sys.querySelector('[data-fiado]').innerHTML = fiadoHTML(L.db(), st);
+    sys.querySelector('[data-vendas]').innerHTML = `<div class="sy-money">
+        <p class="sy-num"><span>Hoje</span><strong>${fmtMoney(rvHoje.total)}</strong></p>
+        <p class="sy-num"><span>Este mês</span><strong>${fmtMoney(rvMes.total)}</strong></p>
+      </div>
+      <p class="sy-calm">${rvMes.qtd} ${rvMes.qtd === 1 ? 'venda à vista registrada' : 'vendas à vista registradas'} neste mês.</p>`;
   };
   ouvinte = pintar;
   window.addEventListener('fiadochange', pintar);
+  window.addEventListener('vendaschange', pintar);
   sys.addEventListener('click', e => {
     const b = e.target.closest('[data-acao]');
     if (!b) return;
@@ -103,6 +133,7 @@ export function renderToday(root, { view = 'hoje', getCatalog = () => null } = {
   });
   pintar();
   L.sincronizar();
+  V.sincronizar();
 }
 
 function renderDivulgar(root, catalog, today) {

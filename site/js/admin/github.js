@@ -230,3 +230,33 @@ const fromBase64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.repl
 
 /** Confere se a chave enxerga o repositório (404 = a chave não o inclui). Lança o erro do GitHub. */
 export const checkRepo = repo => api('', { repo });
+
+/**
+ * Lê um JSON do repositório. Devolve { data, sha }.
+ * Arquivo inexistente (repositório acessível): { data: null, sha: null }.
+ */
+export async function readJSON(repo, path) {
+  let meta;
+  try {
+    meta = await api(`/contents/${path}?ref=${repo.branch}`, { repo });
+  } catch (err) {
+    if (err.status !== 404) throw err;
+    await checkRepo(repo); // 404 aqui = a chave não inclui o repositório (lança); senão só falta o arquivo
+    return { data: null, sha: null };
+  }
+  const text = meta.content && meta.encoding === 'base64'
+    ? fromBase64(meta.content)
+    : await api(`/contents/${path}?ref=${repo.branch}`, { repo, raw: true }); // arquivos acima de 1 MB não vêm em base64
+  return { data: JSON.parse(text), sha: meta.sha };
+}
+
+/**
+ * Grava um JSON (um commit). `sha` = versão lida (null para criar o arquivo).
+ * Se o arquivo mudou, o GitHub responde 409 ou 422 e nada é sobrescrito. Devolve { sha } novo.
+ */
+export async function writeJSON(repo, path, data, sha, message) {
+  const body = { message, content: toBase64(JSON.stringify(data, null, 2) + '\n'), branch: repo.branch };
+  if (sha) body.sha = sha;
+  const res = await api(`/contents/${path}`, { method: 'PUT', body, repo });
+  return { sha: res.content.sha };
+}

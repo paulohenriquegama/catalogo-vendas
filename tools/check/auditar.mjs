@@ -114,7 +114,7 @@ if (!shellMatch) {
   }
 }
 
-// Sintaxe JS/MJS
+// Sintaxe JS/MJS + checagem de imports/exports nomeados entre módulos ES
 function walkJS(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     if (ent.name === 'node_modules' || ent.name.startsWith('.')) continue;
@@ -124,12 +124,41 @@ function walkJS(dir, out = []) {
   }
   return out;
 }
+function getExports(src) {
+  const names = new Set();
+  for (const m of src.matchAll(/export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)/g)) names.add(m[1]);
+  for (const m of src.matchAll(/export\s*\{([^}]+)\}/g)) {
+    for (const part of m[1].split(',')) {
+      const clean = part.trim();
+      if (!clean) continue;
+      const asMatch = clean.match(/\bas\s+([A-Za-z0-9_$]+)$/);
+      names.add(asMatch ? asMatch[1] : clean);
+    }
+  }
+  return names;
+}
 const jsFiles = [path.join(ROOT, 'site/sw.js'), ...walkJS(path.join(ROOT, 'site/js'))];
+const exportCache = new Map();
 for (const file of jsFiles) {
   try {
     execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
   } catch (err) {
     errors.push(`Erro de sintaxe em ${path.relative(ROOT, file)}: ${err.stderr?.toString().trim() || err.message}`);
+  }
+  exportCache.set(file, getExports(fs.readFileSync(file, 'utf8')));
+}
+for (const file of jsFiles) {
+  const src = fs.readFileSync(file, 'utf8');
+  for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"](\.[^'"]+)['"]/g)) {
+    const target = path.resolve(path.dirname(file), m[2]);
+    if (!fs.existsSync(target)) { errors.push(`${path.relative(ROOT, file)}: import inexistente "${m[2]}"`); continue; }
+    const exps = exportCache.get(target) || new Set();
+    for (const part of m[1].split(',')) {
+      const clean = part.trim();
+      if (!clean) continue;
+      const orig = clean.split(/\s+as\s+/)[0].trim();
+      if (orig && !exps.has(orig)) errors.push(`${path.relative(ROOT, file)}: "${orig}" não é exportado por "${m[2]}"`);
+    }
   }
 }
 

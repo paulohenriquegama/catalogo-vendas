@@ -2,7 +2,7 @@
 // Reaproveita o openDialog do editor. Nunca coloca nome de cliente em título de aba nem na URL.
 import { esc, norm } from '../util.js';
 import { openDialog } from '../admin/editor.js';
-import { readRow, saveItem } from '../admin/github.js';
+import { baixarEstoqueEmLote } from '../system/stock.js';
 import { toast } from '../share/share.js';
 import { readMoney, fmtMoney, moneyField } from './money.js';
 import { trocarPin, sair } from './access.js';
@@ -44,27 +44,7 @@ function abrirForm({ titulo, corpo, rodape = '', botao = 'Salvar', aoEnviar }) {
  * Devolve a lista de nomes que NÃO foram baixados (vazia = tudo certo).
  */
 async function baixarEstoque(itens, catalogo) {
-  const porItem = new Map();
-  for (const i of itens) {
-    if (i.area === 'avulso' || !i.id) continue;
-    const k = `${i.area}:${i.id}`;
-    porItem.set(k, { ...i, qtd: (porItem.get(k)?.qtd || 0) + i.qtd });
-  }
-  const falhas = [];
-  for (const { area, id, nome, qtd } of porItem.values()) {
-    const it = catalogo?.[area]?.find(x => x.id === id);
-    if (!it || it.estoque == null) continue; // sem controle de estoque: nada a baixar
-    try {
-      if (navigator.onLine === false) throw new Error('sem internet');
-      const row = await readRow(area, id); // o estoque mais novo, não o do site publicado
-      const atual = String(row.estoque ?? '').trim();
-      if (!/^\d+$/.test(atual)) continue;
-      const novo = Math.max(0, Number(atual) - qtd);
-      if (novo !== Number(atual)) await saveItem(area, id, { estoque: String(novo) });
-      it.estoque = novo;
-    } catch { falhas.push(nome); }
-  }
-  return falhas;
+  return baixarEstoqueEmLote(itens, catalogo);
 }
 
 // ---------- Nova venda ----------

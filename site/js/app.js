@@ -71,13 +71,21 @@ function routeAdmin(root) {
   // A tela já está aberta nesta rota (o catálogo terminou de atualizar): não apaga o que foi digitado.
   if (lastKey === location.hash && isAdmin() && root.querySelector('#adm')) return;
   const seq = ++adminSeq, getCatalog = () => catalog;
-  const tela = !isAdmin() ? 'pin' : sub === 'cliente' || sub === 'fiado' ? 'fiado' : sub === 'divulgar' ? 'divulgar' : 'hoje';
+  const tela = !isAdmin() ? 'pin' : sub === 'cliente' || sub === 'fiado' ? 'fiado' : sub === 'divulgar' ? 'divulgar' : sub === 'estoque' ? 'estoque' : sub === 'vendas' ? 'vendas' : 'hoje';
   if (tela === 'pin') removeSystemNav();
-  Promise.all([import('./fiado/views.js'), import('./system/today.js'), import('./fiado/forms.js')]).then(([fiado, today, forms]) => {
+  Promise.all([
+    import('./fiado/views.js'),
+    import('./system/today.js'),
+    import('./fiado/forms.js'),
+    import('./system/stock.js'),
+    import('./vendas/views.js'),
+  ]).then(([fiado, today, forms, stock, vendas]) => {
     if (seq !== adminSeq) return;
     if (tela === 'pin' || tela === 'fiado') fiado.renderAdmin(root, clienteId, getCatalog);
+    else if (tela === 'estoque') stock.renderStock(root, getCatalog);
+    else if (tela === 'vendas') vendas.renderVendas(root, getCatalog);
     else today.renderToday(root, { view: tela, getCatalog });
-    if (tela !== 'pin') renderSystemNav(tela, () => forms.openNovaVenda({ clienteId, getCatalog }));
+    if (tela !== 'pin') renderSystemNav(tela === 'estoque' || tela === 'vendas' ? 'hoje' : tela, () => forms.openNovaVenda({ clienteId, getCatalog }));
     window.scrollTo(0, 0);
   });
   lastKey = location.hash;
